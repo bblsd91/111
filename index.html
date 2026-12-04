@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E9EDF2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>쉐도잉 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#E9EDF2; --surface:#FFFFFF; --surface-2:#F4F6F9; --ink:#17202B; --muted:#5D6A79; --line:#D6DCE4;
+  --hl:#FFE066; --hl-ink:#17202B; --accent:#17202B; --accent-ink:#FFFFFF; --ok:#1E7F4F; --bad:#B2343B;
+  --s0:#0E7A74; --s1:#9B3A6B; --s2:#3B5BB5; --s3:#8A6A12;
+  --sans:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11161C; --surface:#1A2129; --surface-2:#222A34; --ink:#E7ECF1; --muted:#97A4B3; --line:#2E3844;
+    --hl:#5A4A10; --hl-ink:#FFF4C2; --accent:#E7ECF1; --accent-ink:#11161C; --ok:#5CC48C; --bad:#F07C82;
+    --s0:#4CC2B8; --s1:#E486B6; --s2:#8FA7F2; --s3:#D8B451; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11161C; --surface:#1A2129; --surface-2:#222A34; --ink:#E7ECF1; --muted:#97A4B3; --line:#2E3844;
+  --hl:#5A4A10; --hl-ink:#FFF4C2; --accent:#E7ECF1; --accent-ink:#11161C; --ok:#5CC48C; --bad:#F07C82;
+  --s0:#4CC2B8; --s1:#E486B6; --s2:#8FA7F2; --s3:#D8B451; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--s2);outline-offset:2px;border-radius:6px}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+.hidden{display:none!important}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid transparent}
+.top.scrolled{border-bottom-color:var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:58px}
+.top h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font-family:var(--serif);font-weight:400;font-style:italic;font-size:14px;color:var(--muted);letter-spacing:0}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.iconbtn:active{background:var(--surface-2)}
+.iconbtn svg{width:22px;height:22px}
+
+/* home */
+.home-head{padding:22px 0 6px}
+.home-head .brand{font-family:var(--serif);font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:0}
+.home-head p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.cat{font-size:13px;color:var(--muted);margin:26px 0 10px;font-weight:600}
+.talk{display:block;width:100%;text-align:left;background:var(--surface);border-radius:16px;padding:16px 16px 14px;margin-bottom:10px;border:1px solid var(--line)}
+.talk:active{transform:scale(.99)}
+.talk h3{margin:0;font-size:17px;font-weight:600}
+.talk .en{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:15px}
+.talk .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.tag{border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.filters{display:flex;gap:6px;overflow-x:auto;margin:14px -18px 0;padding:2px 18px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filters+.filters{margin-top:8px}
+.tag.lv-hi{border-color:var(--s1);color:var(--s1)}
+.cast{display:flex;gap:10px;margin-top:10px;font-size:13px;font-weight:600}
+
+/* dialogue */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:12px 0 4px;overflow:hidden}
+.panel>button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;font-weight:600;font-size:15px}
+.panel>button svg{width:18px;height:18px;transition:transform .2s}
+.panel.open>button svg{transform:rotate(180deg)}
+.exp-list{display:none;padding:0 16px 8px}
+.panel.open .exp-list{display:block}
+.exp{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.exp b{font-family:var(--serif);font-weight:600;font-size:17px}
+.exp .ko{color:var(--ink);font-size:14.5px}
+.exp .note{color:var(--muted);font-size:13.5px;grid-column:1/-1}
+.exp .acts{grid-row:1/3;grid-column:2;display:flex;gap:2px;align-self:start}
+.script{padding:8px 0 150px}
+.ln{position:relative;padding:12px 10px 12px 14px;margin:2px -10px 2px -14px;border-radius:12px;border-left:3px solid var(--sc,var(--line));transition:background .25s}
+.ln.now{background:color-mix(in srgb,var(--hl) 38%,transparent)}
+.ln.now:not(:has(.sn.multi)){background:var(--hl);color:var(--hl-ink)}
+.sn{padding:1px 0}
+.sn.multi{display:grid;grid-template-columns:30px 1fr;gap:2px;margin:2px -6px 4px -8px;padding:4px 6px 4px 2px;border-radius:10px;transition:background .2s}
+.sn.snow{background:var(--hl);color:var(--hl-ink)}
+.sn.snow .ko{color:inherit}
+.sp{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);margin-top:6px}
+.sp svg{width:14px;height:14px}
+.sn.snow .sp{color:inherit}
+.ko-peek{margin-top:4px}
+.ln.now:not(:has(.sn.multi)) .ko{color:inherit}
+.ln .row{display:flex;align-items:center;gap:6px}
+.who{font-size:13px;font-weight:700;color:var(--sc);flex:1}
+.ln .small{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.ln .small svg{width:19px;height:19px}
+.ln .small.on{color:var(--s3)}
+.ln.now .small{color:inherit}
+.en-text{font-family:var(--serif);font-size:19px;line-height:1.5;margin:2px 0 2px;letter-spacing:-.003em}
+.w{border-radius:4px;cursor:pointer;padding:0 1px;margin:0 -1px}
+.w:active,.w.sel{background:color-mix(in srgb,var(--s2) 22%,transparent)}
+.w.saved{text-decoration:underline;text-decoration-color:var(--s3);text-decoration-thickness:2px;text-underline-offset:4px}
+.ko{color:var(--muted);font-size:15px}
+.ko-peek{color:var(--muted);font-size:13.5px;border:1px dashed var(--line);border-radius:8px;padding:2px 10px}
+.ln.mine .en-text.veil{filter:blur(7px);user-select:none}
+.turn{display:none;font-size:13px;font-weight:700;margin-top:4px}
+.ln.now.mine .turn{display:block}
+.turn .bar{height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);margin-top:6px;overflow:hidden}
+.turn .bar i{display:block;height:100%;width:0;background:currentColor}
+
+/* player bar */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.player .wrap{display:flex;align-items:center;gap:4px;min-height:68px}
+.pbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.pbtn svg{width:24px;height:24px}
+.pbtn.main{width:54px;height:54px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+.pbtn.main svg{width:26px;height:26px}
+.spacer{flex:1}
+.chip{height:36px;border-radius:999px;border:1px solid var(--line);padding:0 11px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav .wrap{display:flex}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:12px;color:var(--muted);font-weight:500}
+.nav button svg{width:23px;height:23px}
+.nav button[aria-current="page"]{color:var(--ink);font-weight:700}
+.page{padding-bottom:110px}
+
+/* lists */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+.btn{height:42px;border-radius:12px;padding:0 16px;font-weight:600;font-size:14.5px;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;margin:4px 0 10px}
+.seg button{padding:6px 12px;border-radius:8px;font-size:13.5px;color:var(--muted);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.item>.head{display:flex;align-items:center;gap:8px;padding:12px 8px 12px 16px;width:100%;text-align:left}
+.item .word{font-family:var(--serif);font-size:20px;font-weight:600;flex:1}
+.item .known{font-size:11.5px;font-weight:700;color:var(--ok);border:1px solid currentColor;border-radius:999px;padding:0 7px}
+.item .body{display:none;padding:0 16px 14px;border-top:1px solid var(--line)}
+.item.open .body{display:block}
+.item .mean{margin:12px 0 6px;font-size:15.5px}
+.item .ex{font-family:var(--serif);font-size:16px;margin:8px 0 2px}
+.item .src{font-size:12.5px;color:var(--muted)}
+.item .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mini{height:34px;border-radius:10px;padding:0 12px;font-size:13.5px;font-weight:600;border:1px solid var(--line);display:inline-flex;align-items:center;gap:5px}
+.mini svg{width:16px;height:16px}
+.mini.danger{color:var(--bad)}
+.sent{padding:14px 16px}
+.sent .en-text{font-size:18px;margin:0}
+.backup{margin:28px 0 10px;padding:16px;border:1px dashed var(--line);border-radius:14px;font-size:14px}
+.backup p{margin:4px 0 0;color:var(--muted)}
+.backup .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;color:var(--muted);padding:56px 20px;font-size:15px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(10,14,20,.42);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--surface);border-radius:22px 22px 0 0;max-height:86vh;overflow:auto;transform:translateY(105%);transition:transform .25s ease;padding:8px 0 calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet.show{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheet .wrap>h2{font-size:18px;margin:4px 0 12px}
+.big-word{font-family:var(--serif);font-size:32px;font-weight:600;line-height:1.15;margin:4px 0 2px}
+.lemma{font-size:13.5px;color:var(--muted)}
+.meaning{font-size:17px;margin:14px 0;line-height:1.6}
+.ctx{background:var(--surface-2);border-radius:12px;padding:12px 14px;margin:10px 0}
+.ctx .en-text{font-size:16.5px;margin:0}
+.sheet .acts{display:flex;gap:8px;margin-top:14px}
+.sheet .acts .btn{flex:1}
+.field{margin:14px 0}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+select,input[type=range]{width:100%}
+select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:0 10px;font:inherit;font-size:15px}
+.presets{display:flex;gap:6px;margin-top:10px}
+.presets button{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:14px}
+.presets button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rate-val{font-family:var(--serif);font-size:34px;font-weight:600;text-align:center;margin:4px 0}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-weight:600}
+.opt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt .dot{width:10px;height:10px;border-radius:50%;background:var(--sc,var(--muted))}
+.pitch-row{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.pitch-row input{flex:1}
+.pitch-row output{font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;width:38px;text-align:right}
+.pitch-def{display:flex;align-items:center;gap:10px;margin:6px 0}
+.pitch-def>span{font-size:14px;font-weight:600;width:34px;flex:none}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;margin:10px 0}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+.tip{font-size:13.5px;color:var(--muted);background:var(--surface-2);border-radius:12px;padding:12px 14px;margin-top:14px}
+.tip b{color:var(--ink)}
+
+/* quiz */
+.quiz{padding:10px 0 120px}
+.qprog{font-size:13.5px;color:var(--muted);margin:8px 0 14px}
+.card{perspective:1200px;height:300px;margin-bottom:16px}
+.card-in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.card.flip .card-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center}
+.face.back{transform:rotateY(180deg)}
+.face .big-word{font-size:38px}
+.face .hint{position:absolute;bottom:16px;font-size:12.5px;color:var(--muted)}
+.face .meaning{margin:0 0 12px}
+.face .ex{font-family:var(--serif);font-size:15.5px;color:var(--muted)}
+.qrow{display:flex;gap:10px}
+.qrow .btn{flex:1;height:50px}
+.choices{display:grid;gap:8px;margin-top:16px}
+.choice{text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:15.5px}
+.choice.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.choice.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad);opacity:.8}
+.qword{font-family:var(--serif);font-size:38px;font-weight:600;text-align:center;margin:26px 0 4px}
+.score{text-align:center;padding:40px 0}
+.score .n{font-family:var(--serif);font-size:56px;font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--accent-ink);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:.2s;z-index:30;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---- video app additions ---- */
+.home-actions{display:flex;gap:8px;margin:18px 0 6px}
+.home-actions .btn{flex:1;height:50px;font-size:15.5px}
+.notice{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;font-size:14px;color:var(--muted)}
+.notice b{color:var(--ink)}
+.notice.warn{border-color:var(--s3)}
+.vcard{display:grid;grid-template-columns:132px 1fr;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;position:relative}
+.vcard img{width:132px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--surface-2);display:block}
+.vcard h3{margin:0;font-size:15.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted);padding-right:34px}
+.vcard .menu{position:absolute;right:4px;bottom:4px}
+.st{font-weight:700}
+.st.run{color:var(--s2)} .st.err{color:var(--bad)} .st.ok{color:var(--ok)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.vwrap{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:4;background:var(--bg);padding-bottom:8px}
+.vbox{width:100%;aspect-ratio:16/9;max-height:34vh;border-radius:14px;overflow:hidden;background:#000;transition:max-height .2s}
+.vbox iframe,.vbox>div{width:100%;height:100%;border:0;display:block}
+.vwrap.mini .vbox{max-height:96px}
+.vtools{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-top:6px}
+.vtools button{font-size:12.5px;color:var(--muted);font-weight:600;padding:4px 6px}
+.perr{color:#fff;display:grid;place-items:center;text-align:center;padding:16px;font-size:14px;height:100%}
+.slist{padding:4px 0 160px}
+.sr{position:relative;padding:8px 8px 10px 12px;margin:2px -8px 2px -12px;border-radius:12px;border-left:3px solid var(--sc,var(--line));transition:background .2s}
+.sr.now{background:var(--hl);color:var(--hl-ink)}
+.sr.now .ko,.sr.now .tm,.sr.now .who,.sr.now .small{color:inherit}
+.sr .row{display:flex;align-items:center;gap:4px;min-height:30px}
+.sr .who{font-size:12.5px;font-weight:700;color:var(--sc)}
+.sr .tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:1}
+.sr .small{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.sr .small svg{width:18px;height:18px}
+.sr .small.on{color:var(--s3)}
+.sr.mine .en-text.veil{filter:blur(7px);user-select:none}
+.gnote{font-size:13px;color:var(--s1);margin-top:3px}
+.sr.now .gnote{color:inherit;opacity:.85}
+.pbar-shadow{position:absolute;left:0;right:0;top:-3px;height:3px;background:transparent;overflow:hidden}
+.pbar-shadow i{display:block;height:100%;width:0;background:var(--s2)}
+.shadow-tip{position:absolute;left:50%;top:-34px;transform:translateX(-50%);background:var(--s2);color:#fff;font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap;display:none}
+.player.shadowing .shadow-tip{display:block}
+.chip.sm{padding:0 9px}
+.lesson-wrap{max-width:680px;margin:0 auto;padding:0 18px}
+.lcol{display:contents}
+.vtools #vstate{flex:1;margin-right:8px}
+@media (min-width:900px){
+  .wrap.lw{max-width:1320px}
+  .lesson-wrap{max-width:1320px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+  .lcol{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + 66px);max-height:calc(100vh - 66px - 84px);overflow:auto;padding:0 4px 16px 0;scrollbar-width:thin}
+  .lcol .vwrap{position:static;padding-bottom:4px}
+  .lcol .vbox,.lcol .vwrap.mini .vbox{max-height:none}
+  .mini-toggle{display:none}
+  .exp-panel>button svg{display:none}
+  .rcol .slist{padding-top:6px}
+  .sr{margin-left:0;margin-right:0}
+}
+.progress-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.progress-card .ptitle{font-weight:700;margin-bottom:6px}
+.progress-card .pstep{color:var(--muted);font-size:14px}
+.progress-card .bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:12px}
+.progress-card .bar i{display:block;height:100%;background:var(--s2);transition:width .3s}
+textarea,input[type=text],input[type=password],input[type=url]{width:100%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px}
+textarea{min-height:120px;resize:vertical;font-size:13.5px;line-height:1.5}
+.tabs2{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;margin:8px 0 12px}
+.tabs2 button{flex:1;padding:9px 0;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.tabs2 button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.range{display:flex;gap:8px}
+.range input{text-align:center}
+.tadj{display:flex;align-items:center;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
+.tadj .val{font-variant-numeric:tabular-nums;font-weight:700;min-width:64px;text-align:center}
+.tadj button{height:34px;min-width:44px;border:1px solid var(--line);border-radius:9px;font-size:13px;font-weight:600;padding:0 8px}
+.small-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+.err-txt{color:var(--bad);font-size:13.5px;margin-top:8px;white-space:pre-wrap}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="wrap" id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div id="probeHost" style="position:fixed;left:-9999px;top:0;width:320px;height:180px;opacity:0;pointer-events:none" aria-hidden="true"></div>
+<script>
+const DICT_SRC = "a=(관사) 하나의, 어떤\naboard=(부) 탑승하여, (조직에) 합류하여\nabout=(전) ~에 대해 / (부) 약, 대략\naccount=(명) 계정, (회사의) 고객사·거래처\nactually=(부) 사실은, 실제로\nadvance=(명) 전진 · in advance 미리\nago=(부) ~ 전에\nall=(형) 모든 / (대) 전부\nalmost=(부) 거의\nalready=(부) 이미, 벌써\nalways=(부) 항상\nan=(관사) 하나의 (모음 앞)\nand=(접) 그리고\nany=(형) 어떤, 아무\nanyone=(대) 누구, 아무나\nanything=(대) 무엇이든, 아무것도\nanyway=(부) 아무튼, 어쨌든\napp=(명) 앱, 애플리케이션\nappreciate=(동) 고마워하다, 감사하다\nare=(동) ~이다, 있다 (be의 현재형)\naround=(전) ~ 주위에, ~쯤 / (부) 여기저기\nas=(전) ~로서 / (접) ~처럼, ~할 때\nask=(동) 묻다, 부탁하다\nassuming=(접) ~라고 가정하면, ~라면\nat=(전) ~에서, ~에\nate=(동) 먹었다 (eat의 과거)\naw=(감) 아, 어머 (감동·애정 표현)\naway=(부) 떨어져, 멀리\nawesome=(형) 굉장한, 끝내주는\nback=(부) 다시, 뒤로 / (명) 등\nbadge=(명) 배지, 사원증\nbarely=(부) 거의 ~않다, 간신히\nbasics=(명) 기본, 기초\nbe=(동) ~이다, 있다\nbeen=(동) be의 과거분사\nbean=(명) 콩, 원두\nbefore=(전) ~ 전에\nbeforehand=(부) 미리, 사전에\nbehavior=(명) 행동, 태도 · on one's best behavior 최대한 얌전하게\nbehind=(전) ~ 뒤에\nbelieve=(동) 믿다\nbest=(형) 최고의 · do one's best 최선을 다하다\nbet=(동) 확신하다 · I bet. 그렇겠다, 당연하지\nbig=(형) 큰, 중요한\nbit=(명) 조금 · not a bit 조금도 ~않다\nblessing=(명) 축복 · a blessing in disguise 전화위복\nblue=(형) 파란 · out of the blue 갑자기\nbook=(동) 예약하다 / (명) 책\nbrave=(형) 용감한\nbreak=(명) 휴식 / (동) 깨다 · break even 본전치기하다\nbrought=(동) 가져왔다, 데려왔다 (bring의 과거)\nbuilding=(명) 건물\nburn=(동) 타다 · burned out 완전히 지친, 번아웃된\nbusiness=(명) 사업, 일\nbut=(접) 그러나, 하지만\nby=(전) ~ 옆에, ~까지, ~에 의해\ncafé=(명) 카페\ncalendar=(명) 달력, 일정표\ncall=(명) 판단, 결정 · Good call. 좋은 생각이야 / (동) 전화하다\ncan=(조) ~할 수 있다\ncareful=(형) 조심하는\ncatch=(동) 잡다 · catch someone up 근황·소식을 알려 주다\ncertificate=(명) 자격증, 증명서\nchange=(동) 바꾸다, 변하다\ncharge=(동) 고발하다, 청구하다 · Guilty as charged. 들켰네, 인정\ncheck=(동) 확인하다 · check out 살펴보다 · check in 점검하다\nclient=(명) 고객, 의뢰인\nclose=(형) 가까운\ncoaster=(명) (roller coaster) 롤러코스터\ncoffee=(명) 커피\ncollege=(명) 대학\ncome=(동) 오다 · come by 들르다 · come up (일이) 생기다\ncompany=(명) 회사\ncompliment=(명) 칭찬\ncool=(형) 멋진\ncooperate=(동) 협조하다, 잘 작동해 주다\ncouldn't=could not (~할 수 없었다)\ncrazy=(형) 미친, 말도 안 되는\ncrossed=(형) 교차된 · Fingers crossed. 행운을 빌어\nday=(명) 날, 하루 · one of these days 조만간 · day one 첫날\ndeal=(명) 거래 · Deal. 좋아, 그러자\ndecide=(동) 결정하다\ndenver=(고유) 덴버 (미국 콜로라도주의 도시)\ndepend=(동) ~에 달려 있다\ndesk=(명) 책상 · front desk 안내 데스크\ndid=(동) 했다 (do의 과거)\ndie=(동) 죽다 · Old habits die hard. 오랜 습관은 버리기 어렵다\ndinner=(명) 저녁 식사\ndisguise=(명) 변장 · in disguise 변장한\ndo=(동) 하다\ndoing=(동) 하고 있는 · How's she doing? 그녀는 잘 지내?\ndon't=do not (~하지 않다)\ndone=(형) 끝난 · Done. 다 됐어\ndoor=(명) 문 · my door is always open 언제든 찾아와도 돼\ndown=(부) 아래로 · I'm down. 나도 좋아, 콜\nearlier=(부) 아까, 더 일찍\nelse=(부) 그 밖의, 다른\nemail=(명) 이메일\nelevator=(명) 엘리베이터\nemma=(고유) 에마 (이름)\nend=(명) 끝 / (동) 끝나다 · end up ~ing 결국 ~하게 되다\nengaged=(형) 약혼한\nenough=(형) 충분한 · Enough about me. 내 얘긴 그만\nespecially=(부) 특히\neven=(부) ~조차, 심지어 · break even 본전치기하다\neveryone=(대) 모두\neverything=(대) 모든 것\nexactly=(부) 정확히 · Exactly. 바로 그거야\nexcuse=(명) 핑계, 변명\nexplain=(동) 설명하다\nfair=(형) 공정한 · Fair enough. / That's fair. 인정, 일리 있어\nfar=(형) 먼 / (부) 멀리 · far in advance 한참 전에\nfast=(형) 빠른 / (부) 빨리\nfeel=(동) 느끼다 / (명) 느낌 · get a feel for ~에 대한 감을 잡다\nfew=(형) 몇몇의 · a few of us 우리 중 몇 명\nfigure=(동) ~라고 생각하다, 판단하다\nfill=(동) 채우다 · fill up 꽉 차다\nfinally=(부) 마침내, 드디어\nfinger=(명) 손가락\nfirm=(명) 회사 (특히 전문 서비스 회사)\nfirst=(형) 첫 번째의 · at first 처음에는 · first things first 중요한 것부터\nfirst-day=(형) 첫날의\nflies=(동) 날아가다 (fly) · Time flies. 시간 빠르다\nfood=(명) 음식\nfor=(전) ~을 위해, ~ 동안\nforget=(동) 잊다\nfour=(수) 4, 넷\nfree=(형) 무료의, 자유로운\nfriday=(명) 금요일\nfridge=(명) 냉장고\nfriend=(명) 친구\nfriendly=(형) 친절한, 다정한\nfrom=(전) ~에서, ~로부터\nfront=(명) 앞 · front desk 안내 데스크\nget=(동) 얻다, 사다, ~하게 되다 · get together 모이다 · get going 가 봐야 하다\nget out of here=말도 안 돼! (놀람)\ngive=(동) 주다\nglad=(형) 기쁜\ngo=(동) 가다 · go under (회사가) 망하다 · go well 잘되다\ngosh=(감) 세상에, 어머\ngot=(동) get의 과거 · Got it. 알았어 · I've got to ~해야 해\ngotten=(동) get의 과거분사 (미국식)\ngrab=(동) 잡다, (음식을) 간단히 먹다/마시다\ngrand=(형) 웅장한 · the grand tour 구석구석 다 보여주기\ngreat=(형) 훌륭한, 아주 좋은\ngroup=(명) 무리, 모임\nguess=(동) 추측하다 · I guess ~인 것 같아\nguilty=(형) 유죄의 · Guilty as charged. 들켰네, 인정할게\nguy=(명) 남자, 녀석\nha=(감) 하! (웃음)\nhabit=(명) 습관\nhad=(동) have의 과거\nhand=(동) 건네주다 / (명) 손\nhandful=(명) 한 줌 · a handful 감당하기 벅찬 사람\nhappen=(동) 일어나다, 생기다\nhard=(부) 어렵게, 열심히 / (형) 어려운\nhas=(동) have의 3인칭 단수\nhasn't=has not\nhave=(동) 가지다, 먹다 · have to ~해야 한다\nhaven't=have not\nhe=(대) 그\nheads-up=(명) 미리 알림, 귀띔\nhear=(동) 듣다 · hear from ~에게서 연락을 받다\nhenderson=(고유) 헨더슨 (회사·고객 이름)\nher=(대) 그녀를, 그녀의\nhere=(부) 여기에 · Here you go. 여기 있어 · here comes ~가 오네\nhey=(감) 이봐, 야, 안녕\nhi=(감) 안녕\nhim=(대) 그를\nhit=(동) 치다 · hit it off 죽이 잘 맞다\nhold=(동) 잡다 · Hold on. 잠깐만\nholler=(동) 소리쳐 부르다 · just holler 그냥 불러\nhome=(명) 집 / (부) 집으로\nhonest=(형) 솔직한 · to be honest 솔직히 말하면\nhonestly=(부) 솔직히\nhope=(동) 바라다, 희망하다\nhour=(명) 시간 · the hours 근무 시간\nhow=(부) 어떻게 · How so? 어째서?\nhr=(약어) Human Resources, 인사팀\nhuge=(형) 거대한, 엄청난, 대단한\nhurry=(명) 서두름 · in a hurry 바쁜, 서두르는\ni=(대) 나\ni'd=I would / I had\ni'll=I will\ni'm=I am\ni've=I have\niced=(형) 얼음을 넣은, 아이스\nidea=(명) 생각, 아이디어 · I had no idea. 전혀 몰랐어\nif=(접) 만약 ~라면\nimportant=(형) 중요한\nin=(전) ~ 안에, ~에\ninside=(전) ~ 안에 · inside and out 속속들이\ninsist=(동) 고집하다 · I insist. 꼭 그렇게 할게 (사양하지 마)\ninto=(전) ~ 안으로\nis=(동) ~이다 (be의 3인칭 단수)\nisn't=is not\nit=(대) 그것\nit's=it is / it has\njake=(고유) 제이크 (이름)\njitters=(명) 초조함, 떨림\njob=(명) 일, 직장\njoin=(동) 함께하다, 합류하다\njust=(부) 그냥, 방금, 단지\nkid=(명) 아이 / (동) 농담하다 · No kidding! 설마! 진짜?\nkind=(명) 종류 · kind of 약간, 좀\nkitchen=(명) 부엌, (회사) 탕비실\nknow=(동) 알다\nlabel=(동) 라벨을 붙이다, 이름을 붙이다\nlaid-back=(형) 느긋한, 여유로운\nlaptop=(명) 노트북\nlast=(형) 지난 · last night 어젯밤\nlate=(부) 늦게 · work late 야근하다\nlatte=(명) 라테\nleast=(명) 최소 · at least 최소한\nleft=(명) 왼쪽 / (동) leave의 과거\nlet=(동) ~하게 하다 · Let me ~ 내가 ~할게\nlet's=let us (~하자)\nlike=(동) 좋아하다 / (전) ~처럼 · How did you like it? 어땠어?\nlittle=(형) 작은, 약간의\nlocal=(형) 지역의, 동네의\nlog=(동) log in 로그인하다\nlong=(형) 긴 / (부) 오래 · run long 예정보다 길어지다\nlook=(동) 보다, ~해 보이다 · look at the time 시간 좀 봐\nlove=(동) 아주 좋아하다, 사랑하다\nlunch=(명) 점심\nlunchtime=(명) 점심시간\nmachine=(명) 기계\nmain=(형) 주요한 · Main Street 메인 스트리트 (중심가)\nmake=(동) 만들다 · make sure 꼭 ~하다\nman=(명) 남자 · Oh, man. 아이고, 와 (감탄)\nmarketing=(명) 마케팅\nme=(대) 나를\nmeant=(동) mean의 과거분사 · meant to be 운명이다\nmeet=(동) 만나다, 마중 나가다\nmeeting=(명) 회의, 미팅\nmet=(동) meet의 과거\nmia=(고유) 미아 (이름)\nmiddle=(명) 중간 · middle school 중학교 · in the middle 중간에\nmilk=(명) 우유 · oat milk 귀리 우유\nmillion=(수) 백만 · a million 엄청 많은\nminute=(명) 분\nmonday=(명) 월요일\nmonth=(명) 달, 월\nmore=(형) 더 많은 · one more thing 하나 더\nmorning=(명) 아침, 오전\nmostly=(부) 주로, 대부분\nmountain=(명) 산\nmove=(동) 이사하다, 움직이다 / (명) 이사, 결정\nmust=(조) ~임에 틀림없다, ~해야 한다\nmy=(대) 나의\nname=(명) 이름\nneed=(동) 필요하다\nnervous=(형) 긴장한, 불안한\nnew=(형) 새로운\nnext=(형) 다음의 · next to ~ 옆에\nnice=(형) 좋은, 친절한\nnight=(명) 밤\nno=(부) 아니 · No way! 말도 안 돼! · No problem. 별말씀을\nnope=(부) 아니 (no의 구어체)\nnormal=(형) 정상적인, 보통의\nnot=(부) ~ 아니다 · Not at all. 전혀요\nnoted=(형) 알겠습니다, 명심할게요\nnote=(명) 메모, 회의록\nnow=(부) 지금\nnumber=(명) 번호, 숫자\noat=(명) 귀리\nof=(전) ~의\noff=(부) 떨어져 · right off ~ 바로 옆에\noffer=(명) 제안 · job offer 일자리 제안\noffice=(명) 사무실\noften=(부) 자주\noh=(감) 오, 아\nokay=(감) 좋아, 알겠어\nold=(형) 오래된, 옛날의 · like old times 옛날처럼\non=(전) ~ 위에, ~에 · It's on me. 내가 낼게 · I'm on it. 바로 할게\nonce=(부) 한 번 · once a month 한 달에 한 번\none=(수) 하나 / (대) ~것\nopen=(형) 열린\nor=(접) 또는\nour=(대) 우리의\nout=(부) 밖으로\nover=(부) 저쪽에 · over here 이쪽에 · over there 저쪽에\noverwhelm=(동) 압도하다, 부담을 주다\nown=(형) 자신의 · my own business 내 사업\npacked=(형) 꽉 찬, 붐비는\npain=(명) 고통 · a pain 귀찮은 일\npaperwork=(명) 서류 작업\npassword=(명) 비밀번호\npeople=(명) 사람들\nperfect=(형) 완벽한, 딱 좋은\nperk=(명) (직장의) 혜택, 특전\npick=(동) 고르다\nplace=(명) 장소, 가게\nplan=(명) 계획 · Sounds like a plan. 좋아, 그렇게 하자\nplease=(부) 부디, ~해 주세요\nprepare=(동) 준비하다\npressure=(명) 압박, 부담 · No pressure. 부담 갖지 마 (농담조로 자주 씀)\npretty=(부) 꽤 / (형) 예쁜\nproblem=(명) 문제\npush=(명) 밀기, 계기, 자극\nput=(동) 놓다, 두다\nquestion=(명) 질문\nquick=(형) 빠른, 간단한\nquit=(동) 그만두다\nrachel=(고유) 레이철 (이름)\nran=(동) run의 과거 · ran long 예정보다 길어졌다\nreach=(동) 닿다 · reach out to ~에게 연락하다\nread=(동) 읽다\nreally=(부) 정말, 진짜\nrelief=(명) 안도 · That's a relief. 다행이다\nremember=(동) 기억하다\nrest=(명) 나머지 · the rest of us 나머지 우리들\nright=(부) 바로 / (형) 맞는 · right away 즉시 · right now 지금\nroastery=(명) (커피) 로스터리, 원두 볶는 곳\nroast=(동) (원두를) 볶다, 로스팅하다\nroller=(명) roller coaster 롤러코스터\nroom=(명) 방 · meeting room 회의실\nrough=(형) 힘든, 거친\nrundown=(명) 요약, 개요\nrun=(동) 달리다 · run into 우연히 만나다\nsarah=(고유) 세라 (이름)\nsay=(동) 말하다 · Let's just say ~라고만 해 두자\nscare=(동) 겁주다 · scare off 겁줘서 쫓아내다\nschool=(명) 학교\nsee=(동) 보다, 알다 · See? 봤지?\nseem=(동) ~처럼 보이다\nsell=(동) 팔다\nsend=(동) 보내다\nserious=(형) 진지한\nseriously=(부) 진지하게, 진짜로\nsession=(명) (교육 등의) 시간, 세션\nset=(동) set up 설치하다, 세팅하다\nsettled=(형) 자리 잡은 · get settled 적응하다\nshadow=(동) 따라다니며 배우다\nshe=(대) 그녀\nshe'd=she would / she had\nshe's=she is / she has\nshoot=(감) 아 이런, 젠장 (가벼운 표현)\nshort=(형) 짧은 · Long story short 간단히 말하면\nshould=(조) ~해야 한다, ~일 것이다\nshould've=should have (~했어야 했다, ~했을 것이다)\nshow=(동) 보여주다 · show around 구경시켜 주다\nside=(명) 옆, 측면\nsign=(동) sign in 이름을 적고 들어가다, 등록하다\nsit=(동) 앉다 · sit in 참관하다, 참석하다\nslept=(동) sleep의 과거\nsmall=(형) 작은\nsnack=(명) 간식\nso=(부) 그래서, 정말 / (접) 그래서\nsome=(형) 약간의, 어떤\nsomeone=(대) 누군가\nsometime=(부) 언젠가\nsometimes=(부) 가끔\nsoon=(부) 곧\nsorry=(형) 미안한, 안된\nsound=(동) ~처럼 들리다 · Sounds good. 좋아요\nspeed=(명) 속도 · up to speed 최신 상황을 파악한\nstart=(동) 시작하다\nstill=(부) 아직, 여전히\nstop=(동) 멈추다\nstory=(명) 이야기, 사연\nstranger=(명) 낯선 사람 · Don't be a stranger. 연락 끊지 마\nstreet=(명) 거리\nstress=(동) 스트레스 받다 / (명) 스트레스\nstudent=(명) 학생 · student teaching 교생 실습\nstuff=(명) 것들, 물건\nsuper=(부) 엄청, 매우\nsure=(형) 확실한 · Sure. 그래, 물론 · make sure 꼭 ~하다\nswing=(동) 흔들다 · swing by 잠깐 들르다\ntable=(명) 테이블, 탁자\ntaco=(명) 타코\ntake=(동) 가져가다, 차지하다, 받아들이다 · take ~ away from … ~를 …에서 빼앗다\ntalk=(동) 이야기하다 · Talk to you soon. 곧 연락하자\ntap=(명) 톡 치기 / (동) 가볍게 두드리다\ntea=(명) 차\nteacher=(명) 선생님\nteaching=(명) 가르치는 일 · teaching certificate 교사 자격증\nteam=(명) 팀\ntemperamental=(형) 변덕스러운, (기계가) 잘 작동했다 안 했다 하는\ntemporary=(형) 임시의\nten=(수) 10, 열\ntext=(동) 문자를 보내다 / (명) 문자\nthank=(동) 감사하다\nthanks=(감) 고마워\nthat=(대) 그것, 저것 / (접) ~라는 것\nthat'd=that would\nthat's=that is\nthe=(관사) 그\ntheir=(대) 그들의\nthem=(대) 그들을, 그것들을\nthen=(부) 그러면, 그다음에\nthere=(부) 거기에 · I've been there. 나도 겪어 봤어\nthere's=there is\nthese=(대) 이것들\nthey=(대) 그들\nthing=(명) 것, 일\nthink=(동) 생각하다\nthis=(대) 이것\nthough=(부) 그래도, 하지만 (문장 끝에서)\nthought=(동) think의 과거 / (명) 생각, 의견 · your thoughts 당신의 의견\nthree=(수) 3, 셋\nthrough=(전) ~을 통해\ntied=(형) tied up (일에) 묶여 있는, 바쁜\ntime=(명) 시간, 때 · all the time 항상 · Time flies. 시간 빠르다\nto=(전) ~로, ~에게 / to부정사\ntoday=(명) 오늘\ntogether=(부) 함께\ntom=(고유) 톰 (이름)\ntomorrow=(명) 내일\ntoo=(부) ~도, 너무\ntotally=(부) 완전히, 정말\ntouch=(명) 접촉 · in touch 연락하는\ntour=(명) 견학, 둘러보기 · give someone the tour 구경시켜 주다\ntraining=(명) 교육, 훈련\ntrue=(형) 사실인 · True. 맞아\ntrust=(동) 믿다 · Trust me. 내 말 믿어\nturn=(명) 차례 / (동) turn out ~로 판명되다\ntwo=(수) 2, 둘\ntype=(동) 입력하다 · type in 입력하다\nugly=(형) 못생긴, (상황이) 험악한\nunder=(전) ~ 아래 · go under 파산하다\nunreal=(형) 비현실적인, 믿을 수 없을 만큼 멋진\nuntil=(전) ~까지 · not until ~ ~나 되어야\nup=(부) 위로 · be up to ~하며 지내다\nus=(대) 우리를\nuse=(동) 사용하다\nusually=(부) 보통, 대개\nvery=(부) 매우\nvisitor=(명) 방문객\nwait=(동) 기다리다 · Wait. 잠깐\nwant=(동) 원하다\nwas=(동) be의 과거 (I/he/she/it)\nway=(명) 길, 방법 · No way! 말도 안 돼! · Right this way. 이쪽이에요\nwe=(대) 우리\nwe'll=we will\nwe're=we are\nwedding=(명) 결혼식\nwednesday=(명) 수요일\nweek=(명) 주\nweekly=(형) 매주의, 주간\nwelcome=(감) 환영해 / (동) 환영하다\nwell=(감) 음, 글쎄 / (부) 잘\nwent=(동) go의 과거\nwere=(동) be의 과거 (you/we/they)\nwhat=(대) 무엇\nwhen=(부) 언제 / (접) ~할 때\nwhere=(부) 어디\nwhich=(대) 어느 것 · Which is why ~ 그래서 ~인 거야\nwhile=(명) 잠시 · for a while 한동안\nwho=(대) 누구\nwho's=who is\nwhy=(부) 왜 · why not? 안 될 거 뭐 있어? · Why don't we ~? ~하는 게 어때?\nwill=(조) ~할 것이다 · Will do. 그럴게\nwindow=(명) 창문\nwith=(전) ~와 함께, ~을 넣은\nwon't=will not\nwork=(동) 일하다, (일정이) 맞다 · what works for her 그녀에게 괜찮은 때\nworry=(명) 걱정 · No worries. 괜찮아, 걱정 마\nwow=(감) 와\nwreck=(명) 잔해, 엉망인 사람 · a nervous wreck 극도로 긴장한 사람\nwrong=(형) 잘못된, 남의 (엉뚱한)\nyeah=(감) 응, 그래\nyear=(명) 해, 년\nyet=(부) 아직, 벌써 (의문문)\nyikes=(감) 으악, 이런\nyogurt=(명) 요거트\nyou=(대) 너, 당신\nyou'll=you will\nyou're=you are\nyour=(대) 너의\nyours=(대) 너의 것\ngood=(형) 좋은 · Good for you. 잘됐다 · Good call. 좋은 판단이야 · Good to know. 알아 두면 좋겠네\nabroad=(부) 해외에, 해외로 · study abroad 유학하다\nabsolutely=(부) 완전히, 정말로\nadd=(동) 더하다, 추가하다\nadmit=(동) 인정하다 · I'll admit 솔직히 말하면\nafter=(전) ~ 후에 · After you. 먼저 가세요\nafternoon=(명) 오후\nagain=(부) 다시\nagenda=(명) 안건, 의제\nagent=(명) 직원, 담당자, 대리인\nagree=(동) 동의하다, 합의하다\nah=(감) 아\nairline=(명) 항공사\nalcohol=(명) 술, 알코올\nalone=(부) ~만으로, 혼자\nalong=(전) ~을 따라 · along the way 가는 도중에\nalso=(부) 또한, ~도\nalthough=(접) 비록 ~이지만, 그런데\naltogether=(부) 완전히, 아예\namazing=(형) 놀라운, 굉장히 좋은\namerican=(형) 미국의 / (명) 미국인\nannouncement=(명) 발표, 안내 방송\nanytime=(부) 언제든지 · Anytime. 언제든지요 (감사에 대한 답)\napart=(부) 떨어져, 산산이 · fall apart (고기가) 살살 풀어지다\napparently=(부) 듣자 하니, ~라던데\naren't=are not\narrive=(동) 도착하다\nashley=(고유) 애슐리 (이름)\naugust=(명) 8월\nawake=(형) 깨어 있는 · wide awake 완전히 깬, 말똥말똥한\nb=(알파벳) B · gate B22 B22 게이트\nbad=(형) 나쁜 · bad luck 불운\nbag=(명) 가방, 짐 · checked bag 부친 짐\nbaggage=(명) 수하물 · baggage claim 수하물 찾는 곳\nballroom=(명) 연회장\nbar=(명) 바, 술집, 카운터석\nbarbecue=(명) 바비큐\nbasically=(부) 기본적으로, 요컨대\nbeach=(명) 해변\nbear=(동) 참다 · Bear with me. 잠시만 기다려 주세요\nbecause=(접) ~ 때문에\nbetween=(전) ~ 사이에\nbird=(명) 새 · The early bird gets the worm. 일찍 일어나는 새가 벌레를 잡는다\nboard=(동) 탑승하다\nboarding=(명) 탑승 · boarding pass 탑승권\nboat=(명) 배, 보트\nborn=(형) 태어난 · born and raised 나고 자란\nboss=(명) 상사\nbrand=(명) 브랜드\nbring=(동) 가져오다, 데려오다 · bring ~ onto 투입하다\ncake=(명) 케이크\ncan't=cannot (~할 수 없다)\ncanada=(고유) 캐나다\ncancel=(동) 취소하다\ncancellation=(명) 취소, 결항\ncare=(명) 돌봄 · take care of ~를 담당하다, 챙기다\ncase=(명) 경우 · just in case 혹시 모르니까\nchance=(명) 기회, 가능성 · Have you had a chance to ~? ~해 보셨어요?\nchanger=(명) game changer 판도를 바꾸는 것\nchat=(동) 수다 떨다, 이야기하다\nchatty=(형) 수다스러운, 말이 많은\ncheck-in=(명) 체크인, 탑승 수속\nchicago=(고유) 시카고 (미국 도시)\nchocolate=(명) 초콜릿\nchoice=(명) 선택 · Good choice. 잘 고르셨어요\nchowder=(명) 차우더 (걸쭉한 수프)\ncity=(명) 도시\nclaim=(명) 청구, 신고 · file a claim 신고·청구하다\nclam=(명) 조개 · clam chowder 클램 차우더\nclear=(형) 명확한, 분명한\ncoast=(명) 해안 · West Coast 미국 서부\ncoastal=(형) 해안의 · coastal drive 해안 드라이브\ncompletely=(부) 완전히\nconcern=(명) 걱정, 우려\nconference=(명) 학회, 회의 · conference room 회의실\nconnecting=(형) 연결하는 · connecting flight 연결 항공편\nconnection=(명) 연결편, 연결\ncontrol=(명) 통제 · out of our control 저희가 어쩔 수 없는\nconversational=(형) 대화하는 듯한, 편한\ncosmetics=(명) 화장품\ncould=(조) ~할 수 있었다, ~해 주시겠어요? (정중)\ncounter=(명) 카운터, 창구\ncouple=(명) 두어 개 · a couple of 두어 개의\ncourse=(명) 과정 · of course 물론\ncover=(동) (비용을) 부담하다, 보상하다\ncoworker=(명) 직장 동료\ncrowd=(명) 군중 · crowd favorite 다들 좋아하는 것\ncry=(동) 울다\ndallas=(고유) 댈러스 (미국 텍사스주 도시)\ndare=(동) 감히 ~하다 · dare someone to ~ 해 보라고 부추기다\ndavid=(고유) 데이비드 (이름)\ndeadline=(명) 마감 기한\ndefinitely=(부) 확실히, 꼭, 그럼요\ndelay=(동) 지연시키다 · delayed 지연된\ndelicious=(형) 맛있는\ndeparture=(명) 출발\ndesigner=(명) 디자이너\ndessert=(명) 디저트, 후식\ndietary=(형) 식이의 · dietary restrictions 식단 제한 (알레르기, 채식 등)\ndifference=(명) 차이 · make a difference 차이를 만들다 · time difference 시차\ndifferent=(형) 다른\ndirect=(형) 직행의 · direct flight 직항\ndirections=(명) 길 안내\ndish=(명) 요리, 접시\ndive=(동) 뛰어들다 · dive in 본론에 들어가다\ndoesn't=does not\ndowntown=(부) 시내에 / (명) 시내, 도심\ndrink=(명) 음료, 술 / (동) 마시다\ndrive=(명) 드라이브 / (동) 운전하다\nearly=(부) 일찍 · early on 초기에\neast=(명) 동쪽 / (부) 동쪽으로\neasy=(형) 쉬운 · take it easy 쉬엄쉬엄 하다\neat=(동) 먹다\neight=(수) 8, 여덟\neighteen=(수) 18, 열여덟\neither=(접) either A or B A 또는 B\nengineer=(명) 엔지니어, 개발자\nenglish=(명) 영어\nenjoy=(동) 즐기다 · Enjoy! 맛있게 드세요, 즐기세요\nevent=(명) 행사\nevery=(형) 모든, ~마다 · every thirty minutes 30분마다\nexpand=(동) 확장하다 · expand into ~에 진출하다\nexpect=(동) 기대하다, 예상하다\nextra=(형) 추가의, 여분의\nface=(명) 얼굴 · put a face to the name 직접 만나 얼굴을 알다\nfall=(동) 떨어지다 · fall apart 산산이 부서지다, (고기가) 살살 풀어지다\nfan=(명) 팬 · not a big fan of ~을 별로 안 좋아하는\nfancy=(형) 화려한, 고급스러운\nfarmer=(명) 농부 · farmers market 농산물 직거래 장터\nfavorite=(형) 가장 좋아하는 / (명) 인기 있는 것\nfeet=(명) 발 (foot의 복수) · My feet are killing me. 발이 너무 아파\nfifteen=(수) 15, 열다섯\nfile=(동) (서류를) 제출하다 · file a claim 신고하다\nfind=(동) 찾다, 느끼다 · Did you find the office okay? 사무실 잘 찾아오셨어요?\nfine=(형) 괜찮은, 좋은\nfish=(명) 생선, 물고기\nfishing=(명) 낚시 · fishing town 어촌\nflag=(동) (문제를) 짚다, 미리 알리다 / (명) 깃발\nflexibility=(명) 유연성, 융통성\nflight=(명) 비행, 항공편\nfollow=(동) 따라가다\nfollow-up=(형) 후속의 · follow-up meeting 후속 회의\nfrancisco=(고유) San Francisco 샌프란시스코\nfull=(형) 배부른, 가득 찬\nfully=(부) 완전히 · fully booked 만석인, 예약이 꽉 찬\nfun=(형) 재미있는 / (명) 재미 · Oh, fun! 오, 좋네요!\ngame=(명) 게임 · game changer 판도를 바꾸는 것\ngate=(명) 탑승구, 게이트\ngave=(동) give의 과거\nhana=(고유) 하나 (한국 이름)\nhandle=(동) 감당하다, 처리하다 · can't handle spicy food 매운 걸 못 먹다\nhang=(동) 매달다 · Hang on. 잠깐만 · hang out 놀다, 시간을 보내다\nhappy=(형) 행복한, 기쁜\nhead=(동) 향하다 · head back 돌아가다 · head into ~로 들어가다\nheard=(동) hear의 과거·과거분사\nheart=(명) 마음, 심장 · a man after my own heart 나랑 마음이 딱 맞는 사람\nhelp=(명) 도움 / (동) 돕다\nhelpful=(형) 도움이 되는\nhide=(동) 숨다, 숨기다\nhost=(동) 주최하다 / (명) 주인, 진행자\nhot=(형) 뜨거운, 매운 · hot wings 매운 닭날개\nhotel=(명) 호텔\nhouse=(명) 집 · house special/house spritz 그 가게 대표 메뉴\nhow'd=how did\nideal=(형) 이상적인, 가장 좋은\nimpressed=(형) 감명받은, 인상 깊게 생각하는\nincredible=(형) 믿을 수 없을 만큼 좋은, 굉장한\nincredibly=(부) 엄청나게, 믿을 수 없을 만큼\ninvite=(명) 초대(장) / (동) 초대하다\nipa=(약어) IPA, 인디아 페일 에일 (맥주 종류)\nit'd=it would\njet=(명) 제트기 · jet lag 시차증\nji-ho=(고유) 지호 (한국 이름)\njjigae=(한국어) 찌개 · kimchi jjigae 김치찌개\njoke=(명) 농담 · no joke 장난 아닌\njudgment=(명) 판단, 비난 · No judgment. 뭐라고 안 할게\njump=(동) 뛰다 · jump in line 얼른 줄 서다 · jump in 끼어들다\njune=(명) 6월\nkaren=(고유) 캐런 (이름)\nkeep=(동) 유지하다, 계속 ~하게 하다 · keep someone waiting 기다리게 하다\nkill=(동) 죽이다 · ~ is killing me ~ 때문에 너무 힘들다/아프다\nkimchi=(명) 김치\nkorea=(고유) 한국\nkorean=(형) 한국의 / (명) 한국어, 한국인\nlag=(명) 지연 · jet lag 시차증\nland=(동) 착륙하다\nlater=(부) 나중에, 더 늦게\nlaunch=(동) 출시하다, 시작하다\nlava=(명) 용암 · lava cake 속이 흘러나오는 초콜릿 케이크\nlayover=(명) (비행기) 경유 대기 시간\nlearn=(동) 배우다\nleave=(동) 떠나다, 출발하다\nlecture=(명) 강의, 잔소리\nlifesaver=(명) 구세주, 큰 도움이 되는 사람\nlight=(형) 가벼운, 연한\nlikewise=(부) 저도요, 마찬가지예요\nline=(명) 줄, 대사, (전화) 회선 · Next in line. 다음 분\nlist=(명) 목록 · what's on your list 하고 싶은 것 목록\nliterally=(부) 말 그대로, 진짜로\nlive=(동) 살다\nlost=(형) 잃어버린 · get lost 분실되다, 길을 잃다\nlot=(명) a lot 많이\nloud=(형) 큰 소리의 · out loud 소리 내어\nluck=(명) 운 · You're in luck. 운이 좋으시네요 · Good luck. 행운을 빌어\nlucky=(형) 운 좋은 · Lucky you! 좋겠다!\nm=(약어) a.m. 오전\nmade=(동) make의 과거\nmany=(형) 많은\nmarket=(명) 시장\nmashed=(형) 으깬 · mashed potatoes 으깬 감자\nmaybe=(부) 아마, ~쯤\nmeal=(명) 식사\nmean=(동) 의미하다 · That means a lot. 정말 힘이 돼요\nmelt=(동) 녹다 · melting in my mouth 입에서 녹는\nmenu=(명) 메뉴(판)\nmight=(조) ~일지도 모른다\nmike=(고유) 마이크 (이름)\nmind=(동) 꺼리다 · if you don't mind me asking 실례가 안 된다면\nmiss=(동) 놓치다, 그리워하다\nmissing=(형) 없어진, 빠진\nmm=(감) 음 (맛있을 때)\nmost=(형) 대부분의, 가장\nmouth=(명) 입\nmr=(호칭) Mr. ~씨, ~님 (남성)\nmuch=(형) 많은 · a little much 좀 과한\nmyself=(대) 나 자신\nnetworking=(명) 인맥 쌓기, 네트워킹\nnever=(부) 결코 ~않다 · You'd never know. 전혀 티 안 나요\nnine=(수) 9, 아홉\nnone=(대) 아무것도 ~않다 · None at all. 전혀 없어요\nnorth=(명) 북쪽 / (부) 북쪽으로\nnotice=(동) 알아차리다, 눈치채다\no'clock=(부) ~시 (정각)\nofficially=(부) 공식적으로\nonline=(부) 온라인으로\nonto=(전) ~ 위로, ~에\noof=(감) 아이고, 으 (안타까움)\nopposite=(형) 반대편의\noption=(명) 선택지, 옵션\norder=(명) 주문, 1인분 · an order of ~ 하나 / (동) 주문하다\noriginally=(부) 원래\nother=(형) 다른 · other than that 그 외에는\noutside=(전) ~ 밖에 / (명) 겉모습\novernight=(부) 밤사이에, 하룻밤 / (형) 밤새의\npace=(동) pace oneself 속도를 조절하다 / (명) 속도\npaid=(동) pay의 과거 · paid for ~의 값을 냈다\npark=(고유) 박 (성씨) / (명) 공원\npart=(명) 부분 · my favorite part 제일 좋았던 부분\npartnership=(명) 협력 관계, 파트너십\nparty=(명) 일행, 파티 · How many in your party? 몇 분이세요?\npass=(명) 통행증 · boarding pass 탑승권 / (동) pass along 전하다\npassport=(명) 여권\npatience=(명) 인내심\npercent=(명) 퍼센트\nperson=(명) 사람 · in person 직접\nphone=(명) 전화\npilot=(형) 시범의 · pilot project 시범 프로젝트 / (명) 조종사\nplate=(명) 접시\npleasure=(명) 기쁨 · My pleasure. 천만에요\nplenty=(명) 충분함 · plenty of 충분한, 많은\npoint=(명) 시점, 요점 · at any point 언제든\npopular=(형) 인기 있는\nportion=(명) (음식의) 양, 1인분\npotato=(명) 감자\npractice=(명) 연습 / (동) 연습하다\npresentation=(명) 발표\npriority=(명) 우선순위 · priority tag 우선 처리 태그\nprobably=(부) 아마도\nproduct=(명) 제품 · on the product side 제품 담당으로\nproject=(명) 프로젝트\npronunciation=(명) 발음\npull=(동) 당기다 · pull up (자료를) 불러오다\nraise=(동) 기르다 · born and raised 나고 자란\nrather=(부) would rather ~하는 편이 낫다\nrealistically=(부) 현실적으로\nrebook=(동) 다시 예약하다\nreceipt=(명) 영수증\nrecommend=(동) 추천하다\nregular=(형) 일반적인, 보통의\nrelaxed=(형) 느긋한, 여유로운\nrepeat=(동) 반복하다, 따라 말하다\nreroute=(동) 경로를 바꾸다\nreservation=(명) 예약\nresponsive=(형) 반응이 빠른, 즉각 대응하는\nrestaurant=(명) 식당\nrestriction=(명) 제한\nrib=(명) 갈비 · short rib 소갈비 (숏립)\nrush=(명) 서두름 · No rush. 급할 거 없어요 · rush hour 출퇴근 시간 / (동) 서두르다\nsafe=(형) 안전한 · Have a safe trip. 안전한 여행 되세요 · Your secret's safe with me. 비밀 지켜 줄게\nsame=(형) 같은 · Same here. 저도요\nsan=(고유) San Francisco 샌프란시스코\nsaturday=(명) 토요일\nsauce=(명) 소스\nsave=(동) 아끼다, 남겨 두다 · save room for dessert 디저트 배를 남겨 두다\nseafood=(명) 해산물\nseat=(명) 자리, 좌석\nsecond=(명) 초, 잠깐 / (형) 두 번째의\nsecret=(명) 비밀\nseoul=(고유) 서울\nseparate=(형) 따로의, 별개의\nseven=(수) 7, 일곱\nshall=(조) Shall we ~? ~할까요?\nshare=(동) 나누다, 공유하다\nshop=(명) 가게 · coffee shop 커피숍\nshuttle=(명) 셔틀버스\nsightseeing=(명) 관광\nsince=(접) ~이니까, ~ 이후로\nsit-down=(형) 앉아서 먹는 · sit-down restaurant 서빙받는 식당\nskimp=(동) 인색하게 굴다 · don't skimp on ~을 아끼지 않다\nskip=(동) 건너뛰다, 거르다\nsleep=(동) 자다 · sleep in 늦잠 자다\nslide=(명) (발표) 슬라이드\nslow-cooked=(형) 오래 천천히 익힌\nsmart=(형) 똑똑한, 현명한\nsmoothly=(부) 순조롭게\nsoftware=(명) 소프트웨어\nsomething=(대) 무언가 · something else 남다른, 대단한 것\nsomewhere=(부) 어딘가에\nsparkling=(형) 탄산이 든 · sparkling water 탄산수\nspeaker=(명) 스피커, 스피커폰\nspecific=(형) 구체적인 · to be specific 정확히 말하면\nspend=(동) (시간·돈을) 쓰다, 보내다\nspicy=(형) 매운\nspoke=(동) speak의 과거 · We spoke on the phone. 통화했었죠\nspoon=(명) 숟가락\nspritz=(명) 스프리츠 (와인·탄산수로 만든 칵테일)\nstage=(명) 단계\nstarving=(형) 몹시 배고픈\nstates=(명) the States 미국\nstay=(동) 머무르다, 묵다\nsteak=(명) 스테이크\nsteakhouse=(명) 스테이크 전문점\nstew=(명) 스튜, 찌개\nstorm=(명) 폭풍\nstressful=(형) 스트레스가 많은\nstuck=(형) 갇힌, 꼼짝 못 하는, 끼인\nstudy=(동) 공부하다 · study abroad 유학하다\nsuggestion=(명) 제안, 추천 · open to suggestions 추천 환영\nsummer=(명) 여름\nsunday=(명) 일요일\nsuppose=(동) be supposed to ~라고 하던데, ~하기로 되어 있다\nsurprise=(명) 놀라움, 뜻밖의 일\nsweet=(형) 달콤한\ntag=(명) 꼬리표, 태그\ntaste=(동) 맛이 나다 · How is everything tasting? 음식 입에 맞으세요?\ntell=(동) 말하다 · Don't tell anyone. 아무한테도 말하지 마\nthan=(접) ~보다\nthey'll=they will\nthey're=they are\nthirteen=(수) 13, 열셋\nthirty=(수) 30, 서른\nthrilled=(형) 아주 기쁜, 신난\nthursday=(명) 목요일\ntight=(형) 빠듯한, 꽉 끼는\ntimeline=(명) 일정, 타임라인\ntiny=(형) 아주 작은\ntip=(명) 팁, 조언, 끝 · on the tip of my tongue 생각이 날 듯 말 듯한 / (동) 팁을 주다\ntired=(형) 피곤한\ntold=(동) tell의 과거 · I told you. 내가 말했잖아\ntongue=(명) 혀\ntonight=(부) 오늘 밤\ntop=(명) 위 · on top of things 일을 빈틈없이 챙기는\ntoronto=(고유) 토론토 (캐나다 도시)\ntown=(명) 마을, 동네\ntrack=(동) 추적하다\ntraffic=(명) 교통(량), 차량 정체\ntry=(동) 시도하다, 먹어 보다 · Nice try. 어림없지\nturnaround=(명) 처리 시간, 작업 회전\ntwenty=(수) 20, 스물\ntwenty-minute=(형) 20분의\ntypical=(형) 전형적인, 흔한\nunbelievable=(형) 믿기 어려운, 기막히게 좋은\nunderstand=(동) 이해하다\nunfortunately=(부) 안타깝게도, 유감스럽게도\nupfront=(형) 솔직한 · be upfront about ~에 대해 솔직하다\nvegetable=(명) 채소\nvibe=(명) 분위기, 느낌\nvideo=(명) 영상 · video call 화상 통화\nview=(명) 경치, 전망\nvisit=(동) 방문하다 · Where are you visiting from? 어디서 오셨어요?\nvoucher=(명) 바우처, 쿠폰, 상품권\nwalk=(명) 걷기, 산책 · a bit of a walk 좀 걸어야 하는 거리 / (동) walk through 차근차근 설명하다\nwalkway=(명) 통로 · moving walkway 무빙워크\nwarning=(명) 경고 · Fair warning 미리 말해 두는데\nwatch=(동) 보다, 시청하다\nwater=(명) 물, 물가 · on the water 물가에\nwe'd=we would / we had\nwe've=we have\nweather-related=(형) 날씨로 인한\nwest=(명) 서쪽 · West Coast 미국 서부\nwhole=(형) 전체의, 모든\nwide=(형) 넓은 · wide awake 완전히 깨어 있는\nwing=(명) 날개 · hot wings 매운 닭날개\nwoke=(동) wake의 과거 · woke up 잠에서 깼다\nworld=(명) 세계 · out of this world 끝내주는\nworm=(명) 벌레\nworth=(형) ~의 가치가 있는 · worth it 그럴 만한 가치가 있는 · worth checking out 가 볼 만한\nwould=(조) ~할 것이다, ~하시겠어요? (정중)\nwrap=(동) 싸다 · wrap up 마무리하다\nwrite=(동) 쓰다 · write down 적다\nyes=(부) 네\nyesterday=(명) 어제\nyork=(고유) New York 뉴욕\nyou'd=you would / you had\nyou've=you have\nzoo=(명) 동물원 · It's a zoo. 북새통이에요\nknown=(형) 알려진 · be known for ~로 유명하다\ntrip=(명) 여행, 이동 · make the trip 먼 길을 오다\nused=(형) be used to ~에 익숙하다\nbeer=(명) 맥주\nonly=(부) 오직, 겨우 ~만\nhe's=he is / he has\nbetter=(형) 더 좋은 (good의 비교급) · feel better 안심되다, 나아지다\nbitter=(형) 쓴, 쌉쌀한\nevening=(명) 저녁 · Evening. 안녕하세요 (저녁 인사)\nnormally=(부) 보통은, 평소에는\nwhat's=what is / what has\nacross=(전) ~을 가로질러, ~ 건너편에\nancient=(형) 고대의\nanother=(형) 또 하나의, 다른\napril=(명) 4월\narea=(명) 지역, 구역\narrange=(동) 준비하다, 마련하다\navoid=(동) 피하다\nbarista=(명) 바리스타\nbeautiful=(형) 아름다운\nbitterness=(명) 쓴맛\nblossom=(명) 꽃 · cherry blossoms 벚꽃\nborder=(명) 국경, 경계\nbug=(명) 벌레, (프로그램) 오류 · bug report 오류 보고서\nbuild=(동) 쌓다, 짓다 · build trust 신뢰를 쌓다\nbus=(명) 버스\nbusan=(고유) 부산\nbusy=(형) 바쁜\ncame=(동) come의 과거 · came up (화제가) 나왔다\ncampaign=(명) 캠페인\ncapital=(명) 수도\ncar=(명) 자동차 · rent a car 차를 빌리다\ncaught=(동) catch의 과거 · caught me off guard 나를 당황하게 했다\ncenter=(명) 중심, 센터 · conference center 학회장, 컨벤션 센터\ncheers=(감) 건배, 고마워(영국식)\ncherry=(명) 체리 · cherry blossoms 벚꽃\ncomplaint=(명) 불만, 항의\nconfident=(형) 자신감 있는\ncontact=(명) 접촉 · eye contact 눈 맞춤\ncontext=(명) 맥락, 배경\nconversation=(명) 대화\ncost=(명) 비용\ncustomer=(명) 고객 · customer support 고객 지원\ndad=(명) 아빠\ndidn't=did not\ndownload=(동) 내려받다\ndriver=(명) 운전기사, 운전자\nduring=(전) ~ 동안\nentire=(형) 전체의, 온\nentrance=(명) 입구\nestimate=(명) 견적, 추정치 · rough estimate 대략적인 견적\neurope=(고유) 유럽\never=(부) 지금까지, 한 번이라도 · the most beautiful ~ she'd ever taken 그녀가 가 본 것 중 가장 아름다운\nexplore=(동) 탐색하다, 검토하다 · worth exploring 검토해 볼 만한\neye=(명) 눈 · keep my eyes open 눈을 뜨고 있다\nfamily=(명) 가족\nfantastic=(형) 환상적인, 굉장히 좋은\nfelt=(동) feel의 과거\nfinance=(명) 재무, 금융 · finance team 재무팀\nfinish=(동) 끝내다\nfix=(명) 해결책, 수정 / (동) 고치다\nflew=(동) fly의 과거 · flew in 비행기로 도착했다\nflexible=(형) 유연한, 융통성 있는\nfly=(동) 날다, 비행기로 가다 · fly in 비행기로 도착하다\nforth=(부) back and forth 왔다 갔다\nfrench=(형) 프랑스의 / (명) 프랑스어\nfresh=(형) 신선한, 상큼한\ngone=(형) 사라진, 다 팔린\ngrapefruit=(명) 자몽\nground=(명) 땅 · hit the ground running 바로 성과를 내며 시작하다\nguard=(명) 경계 · catch someone off guard ~를 당황하게 하다\nguest=(명) 손님\ngyeongju=(고유) 경주\nhalf=(명) 절반\ninvestor=(명) 투자자\nissue=(명) 문제, 사안\njuice=(명) 주스\nkingdom=(명) 왕국\nless=(형) 더 적은\nlondon=(고유) 런던\nmanager=(명) 관리자, 매니저 · operations manager 운영 매니저\nmap=(명) 지도\nmarch=(명) 3월\nmention=(동) 언급하다\nmine=(대) 나의 것 · a friend of mine 내 친구 중 한 명\nmuseum=(명) 박물관\nnapkin=(명) 냅킨\nnatural=(형) 자연스러운 · a natural next step 자연스러운 다음 단계\nnobody=(대) 아무도 ~않다\nnothing=(대) 아무것도 ~않다 · Nothing is set in stone. 확정된 건 없어요\nocean=(명) 바다\nold-fashioned=(형) 구식의, 고풍스러운\noperation=(명) 운영 · operations 운영 업무\nopinion=(명) 의견\noutdoor=(형) 야외의\npartner=(명) 협력사, 파트너\npayment=(명) 결제 · payment system 결제 시스템\nperiod=(명) 기간 · trial period 시범 기간\npleasantly=(부) 기분 좋게 · pleasantly surprised 기분 좋게 놀란\nprivate=(형) 개인의, 독립된 · private room 룸, 별실\nproduce=(동) 생산하다, 만들다\npromise=(동) 약속하다 · I promise. 정말이에요 · promise oneself 다짐하다\nquiet=(형) 조용한\nquite=(부) 꽤 · quite a trip 꽤 먼 길 · quite a few 꽤 많은\nready=(형) 준비된\nrelaxing=(형) 편안한, 느긋하게 해 주는\nrent=(동) 빌리다, 렌트하다\nreport=(명) 보고서\nrequest=(명) 요청\nrisk=(명) 위험 (부담)\nroad=(명) 길, 도로 · road trip 자동차 여행\nsaid=(동) say의 과거\nsales=(명) 영업, 판매 · sales team 영업팀\nsaw=(동) see의 과거\nschedule=(명) 일정\nseason=(명) 계절, 시즌\nservice=(명) 서비스\nshift=(명) 교대 근무 · night shift 야간 근무(조)\nsimilar=(형) 비슷한\nsingapore=(고유) 싱가포르\nsingle=(형) 단 하나의 · every single morning 매일 아침 빠짐없이\nsomehow=(부) 어떻게든, 왠지\nspeak=(동) 말하다 · speak Korean 한국어를 하다\nsplash=(명) 약간, 소량 · a splash of ~ ~ 조금\nspot=(명) 장소, 곳 · local spots 현지인이 가는 곳\nspring=(명) 봄\nstep=(명) 단계 / (동) 걷다 · step in 나서다, 개입하다\nstone=(명) 돌 · set in stone 확정된\nstrong=(형) 강한 · strong opinions 확고한 의견\nsubway=(명) 지하철\nsummary=(명) 요약\nsupport=(명) 지원\nsurprisingly=(부) 의외로, 놀랍게도\nsurvive=(동) 살아남다, 버티다\nsystem=(명) 시스템\ntaken=(동) take의 과거분사\ntaxi=(명) 택시\nterrible=(형) 끔찍한, 최악의\nthousand=(수) 1000, 천\nthree-month=(형) 3개월의\nthrow=(동) 던지다 · throw out numbers 숫자를 툭 던지다\ntook=(동) take의 과거 · took my order 주문을 받았다 · took over 맡았다\ntotal=(형) 완전한 · a total waste 완전한 낭비\ntourist=(형) 관광객의 · tourist places 관광지 / (명) 관광객\ntrain=(명) 기차\ntravel=(동) 여행하다, 이동하다\ntrial=(명) 시범 운영, 시험 · trial period 시범 기간\ntwenty-four=(수) 24 · twenty-four hours a day 하루 24시간\nupdate=(명) 최신 소식, 업데이트\nvacation=(명) 휴가\nvancouver=(고유) 밴쿠버 (캐나다 도시)\nversion=(명) 버전, 판\nviewpoint=(명) 전망 포인트, 관점\nwasn't=was not\nwaste=(명) 낭비\nweather=(명) 날씨\nweekday=(명) 평일\nweekend=(명) 주말\nweeknight=(명) 평일 밤\nwhoever=(대) 누구든지\nwine=(명) 와인 · sparkling wine 스파클링 와인\nwinery=(명) 와이너리, 포도주 양조장\nwithout=(전) ~ 없이\nword=(명) 단어, 말 · Every word. 한 마디도 빠짐없이\nfloor=(명) 바닥, 발언권 · The floor is yours. 이제 말씀하세요\nreasonable=(형) 합리적인\nparking=(명) 주차, 주차 공간\nairport=(명) 공항\nanywhere=(부) 어디든, 어딘가\napartment=(명) 아파트\nappetizer=(명) 애피타이저, 전채 요리\navailable=(형) 이용 가능한, 남아 있는 · available seats 빈자리\nbartender=(명) 바텐더\nbattery=(명) 배터리\nbed=(명) 침대\nbike=(명) 자전거\nbill=(명) 계산서, 청구서 · split the bill 계산을 나누다\nbirthday=(명) 생일\nblack=(형) 검은 · black pepper 후추\nbottle=(명) 병 · a bottle of wine 와인 한 병\nbought=(동) buy의 과거·과거분사\nbox=(동) box up (남은 음식을) 포장하다 / (명) 상자\nbrunch=(명) 브런치\ncertain=(형) 특정한, 일정한 · a certain number of 일정한 수의\nchip=(명) 감자칩, 과자\nclass=(명) 수업 · cooking class 요리 수업\ncomplete=(형) 완전한 · the complete opposite 정반대\nconfusing=(형) 헷갈리는\ncook=(동) 요리하다 / cooking class 요리 수업\ncount=(동) 세다 · more than I can count 셀 수 없을 만큼\ncountry=(명) 나라\ncream=(명) 크림 · ice cream 아이스크림\ncrispy=(형) 바삭한\ndead=(형) 죽은, (배터리가) 다 된\ndeliver=(동) 배달하다\ndeserve=(동) ~을 받을 만하다\ndrank=(동) drink의 과거\neach=(대) 각각 · one of each 하나씩\neaten=(동) eat의 과거분사\nelectronics=(명) 전자 제품, 전자 업계\nexaggeration=(명) 과장\nexcluded=(형) 제외된 · Present company excluded. 여기 계신 분은 빼고요\nfive=(수) 5, 다섯\nforward=(부) 앞으로 · look forward to ~을 기대하다\nfound=(동) find의 과거\ngift=(명) 선물\nglass=(명) 유리잔, 잔 · a glass of ~ 한 잔\ngranola=(명) 그래놀라 · granola bar 그래놀라 바\nguide=(명) 가이드, 안내원\nhobby=(명) 취미\nhockey=(명) 하키 (미국에선 주로 아이스하키)\nhoney=(명) 꿀 · honey butter chips 허니버터칩\nhungry=(형) 배고픈\nice=(명) 얼음 · ice cream 아이스크림\nin-house=(형) (가게·회사) 자체의, 직접 만든\ninstead=(부) 대신에 · instead of ~ 대신에\ninteresting=(형) 흥미로운, 재미있는\nkept=(동) keep의 과거 · kept saying 계속 말했다\nkick=(명) (맛의) 톡 쏘는 자극 · have a kick 맵싸하다\nlemon=(명) 레몬\nlime=(명) 라임\nload=(동) 싣다 · loaded onto ~에 실린\nmatch=(명) 잘 어울리는 것, 짝 · a good match 잘 어울리는 조합\nmatter=(동) 중요하다\nmilwaukee=(고유) 밀워키 (미국 위스콘신주 도시)\nmovie=(명) 영화 · catch up on movies 밀린 영화를 보다\nnear=(전) ~ 근처에\nneighborhood=(명) 동네\nnod=(동) 고개를 끄덕이다\nnonstop=(부) 쉬지 않고, 계속\nnotification=(명) 알림\nobsessed=(형) 푹 빠진 · be obsessed with ~에 완전히 빠지다\noutlet=(명) (전기) 콘센트\npainful=(형) 고통스러운, 괴로운\npay=(동) 지불하다 · pay someone back ~에게 돈을 갚다\npepper=(명) 후추, 고추\nplane=(명) 비행기\nplus=(부) 게다가 / (전) ~에 더하여\nprefer=(동) ~을 더 좋아하다\npresent=(형) 현재의, 참석한 · Present company excluded. 여기 계신 분은 빼고요\nprint=(동) 출력하다, 인쇄하다\nrecommendation=(명) 추천\nred=(형) 빨간 · house red (가게) 하우스 레드 와인\nrequired=(형) 필수의, 꼭 해야 하는\nrisky=(형) 위험한\nriver=(명) 강\nroommate=(명) 룸메이트\nrude=(형) 무례한\nscoop=(명) (아이스크림) 한 스쿱\nsense=(명) 감각, 이치 · That makes sense. 그럴 만하네요, 이해돼요\nserver=(명) 서버, 웨이터\nsister=(명) 언니, 누나, 여동생\nslow=(형) 느린, 여유로운 · a slow morning 여유로운 아침\nsmile=(동) 웃다, 미소 짓다\nsnow=(동) 눈이 오다 / (명) 눈\nsnowstorm=(명) 눈보라\nspent=(동) spend의 과거\nsplit=(동) 나누다 · split the bill 계산을 나누다\nstation=(명) 정거장, 시설 · charging station 충전소\nstick=(동) stick with ~을 고수하다 · stick close to ~ 곁에 붙어 있다\nstraight=(부) 곧장, 바로\nsuitcase=(명) 여행 가방, 캐리어\nsunset=(명) 해 질 녘, 일몰\ntart=(명) 타르트\ntend=(동) tend to ~하는 경향이 있다\ntender=(형) (고기가) 연한, 부드러운\nterminal=(명) (공항) 터미널\nthey'd=they would / they had\nthose=(대) 그것들, 저것들\nticket=(명) 표, 티켓\nvanilla=(명) 바닐라\nwarm=(형) 따뜻한\nweren't=were not\nwhenever=(접) ~할 때는 언제든 · Whenever you get a chance. 편하실 때요\nwhichever=(대) 어느 쪽이든\nwish=(동) 바라다 · Wish me luck. 행운을 빌어 줘\nwouldn't=would not\naccountant=(명) 회계사, 회계 담당\nage=(명) 나이 · at that age 그 나이 때\nanimal=(명) 동물\nanswer=(동) 대답하다, (메일·전화에) 답하다\nanymore=(부) 더 이상\napply=(동) 지원하다 · apply for ~에 지원하다\nautomatically=(부) 자동으로\nbagel=(명) 베이글\nbanana=(명) 바나나\nbeard=(명) 턱수염\nbecome=(동) ~이 되다 · become famous for ~로 유명해지다\nbeginning=(명) 시작, 처음\nbenefits=(명) 복리후생, 혜택\nblueberry=(명) 블루베리\nbookstore=(명) 서점\nbooth=(명) 부스, 칸 · phone booth 전화 부스\nbrutal=(형) 혹독한, 잔인한\nbuddy=(명) 친구, 짝, 담당 선배\nbuy=(동) 사다\ncasual=(형) 편한, 격식 없는\ncelebration=(명) 축하, 기념\nchain=(명) 체인점 · a chain of cafés 카페 체인\ncharacter=(명) 글자, 문자, 성격 · twelve characters 12자\nclick=(동) 딸깍하다, (갑자기) 이해되다 · something clicks 뭔가 탁 이해되다\ncomfortable=(형) 편안한\ncomplicated=(형) 복잡한\nconfirm=(동) 확인하다\nconsider=(동) ~라고 여기다, 고려하다 · Consider it ~ ~라고 생각해\ncorner=(명) 모퉁이 · around the corner 바로 근처에\ncurious=(형) 궁금한\ndance=(명) 춤 · dance floor 댄스 플로어\ndelivery=(명) 배달 · delivery guy 배달원\ndetective=(명) 탐정, 형사\ndisappear=(동) 사라지다\ndownstairs=(부) 아래층에\ndressed=(형) 옷을 입은 · dressed up 차려입은\ndying=(형) 죽어 가는\neventually=(부) 결국, 마침내\nexam=(명) 시험\nexcept=(전) ~을 제외하고\nexpectation=(명) 기대 · high expectations 높은 기대치\nexperience=(명) 경험\nfamiliar=(형) 익숙한 · get familiar with ~에 익숙해지다\nfamous=(형) 유명한\nfight=(동) 싸우다\nformula=(명) 공식\nfruit=(명) 과일\nfull-time=(형) 정규직의, 전일제의\nfunny=(형) 웃긴, 재미있는\ngarage=(명) 차고 · parking garage 주차 건물, 주차장\ngraduation=(명) 졸업\nguts=(명) 배짱, 용기 · have the guts to ~할 용기가 있다\nhadn't=had not\nhe'll=he will\nhero=(명) 영웅\nhigh=(형) 높은\nhike=(동) 등산하다, 하이킹하다\nholiday=(명) 휴일, 명절 · holiday party 연말 파티\nhopefully=(부) 바라건대, ~이면 좋겠다\nhurt=(동) 다치게 하다 · It couldn't hurt. 해서 나쁠 건 없다\nimagine=(동) 상상하다\ninbox=(명) 받은 편지함, 메일함\nincident=(명) 사건\ninsurance=(명) 보험\nintroduce=(동) 소개하다\nit'll=it will\njuggle=(동) 저글링하다, (여러 일을) 동시에 처리하다\nkey=(명) 열쇠\nknew=(동) know의 과거\nlead=(동) 이끌다, 맡다\nlifetime=(명) 일생 · a lifetime ago 까마득한 옛날\nlisten=(동) 듣다\nlocation=(명) 장소, 지점, 매장\nlock=(동) 잠그다, 잠기다 · get locked out (계정·문이) 잠겨서 못 들어가다\nloyal=(형) 충실한, 충성스러운\nmarker=(명) 마커, 사인펜\nmarried=(형) 결혼한 · get married 결혼하다\nmidnight=(명) 자정, 한밤중\nmoney=(명) 돈\nmonitor=(명) 모니터\nmuffin=(명) 머핀\nnice=(형) 좋은, 친절한 · nicer 더 좋은\nnoise=(명) 소리, 소음\nnoodle=(명) 국수, 면\nnotebook=(명) 공책, 노트\nourselves=(대) 우리 자신, 우리가 직접\noutfit=(명) 옷차림, 의상\npassive-aggressive=(형) 은근히 공격적인, 돌려 까는\npast=(전) ~을 지나서 · walk past ~을 지나쳐 걷다\npicture=(명) 사진, 그림\nproperly=(부) 제대로\nreal=(형) 진짜의\nrealize=(동) 깨닫다\nrecognize=(동) 알아보다\nrecord=(명) 기록 · for the record 참고로 말하자면\nremind=(동) 상기시키다 · Don't remind me. 생각나게 하지 마\nrewarding=(형) 보람 있는\nrow=(명) 줄 · in a row 연속으로\nscreen=(명) 화면\nsecurity=(명) 보안, 보안 요원\nserve=(동) (음식을) 내다, 제공하다 · first come, first served 선착순\nshe'll=she will\nshirt=(명) 셔츠\nsilly=(형) 유치한, 바보 같은\nsix=(수) 6, 여섯\nski=(동) 스키를 타다\nsnob=(명) (특정 분야에) 까다롭게 구는 사람 · coffee snob 커피 부심 부리는 사람\nsort=(명) 종류 · sort of 그럭저럭, 어느 정도\nspill=(동) 쏟다, 흘리다\nstand=(동) 서다\nstare=(동) 빤히 보다, 응시하다\nstartup=(명) 스타트업, 신생 기업\nstate=(명) 주(州), 상태\nstatistics=(명) 통계학\nsteal=(동) 훔치다\nsuit=(명) 정장, 양복 / (동) 어울리다 · It suits you. 너한테 잘 어울려\ntaught=(동) teach의 과거\nthai=(형) 태국의 · Thai place 태국 음식점\nthey've=they have\nthird=(형) 세 번째의 · third floor 3층\ntool=(명) 도구\ntrick=(명) 요령, 비결, 장난\ntwelve=(수) 12, 열둘\nugh=(감) 으, 윽 (싫을 때)\nusual=(형) 평소의 · as usual 늘 그렇듯\nwake=(동) 깨다 · wake up 일어나다\nwoman=(명) 여자\nyourself=(대) 너 자신 · about yourself 자기소개\nnicer=(형) 더 좋은, 더 멋진 (nice의 비교급)\naccident=(명) 사고\naddress=(명) 주소\nangeles=(고유) Los Angeles 로스앤젤레스\narm=(명) 팔\nart=(명) 미술, 예술 · art museum 미술관\natmosphere=(명) 분위기\nattend=(동) 참석하다\nbackyard=(명) 뒷마당\nbaseball=(명) 야구\nbeauty=(명) 아름다움, 미용 · beauty products 뷰티 제품\nbesides=(부) 게다가\nbite=(명) 한 입\nborrow=(동) 빌리다\nboth=(대) 둘 다\nbottom=(명) 맨 아래 · at the bottom of ~의 아래에\nbunch=(명) 다발 · a bunch of 많은\ncabernet=(명) 카베르네 (레드 와인 품종)\ncamera=(명) 카메라\ncard=(명) 카드\nchase=(동) 쫓다, 쫓아다니다\ncheap=(형) 싼 · cheaper 더 싼\ncheerleading=(명) 치어리딩, 응원 · cheerleading team 응원단\ncheesecake=(명) 치즈케이크\nchef=(명) 요리사, 셰프\nchicken=(명) 닭고기, 치킨 · fried chicken 치킨\nclose=(형) 가까운 · closer 더 가까운\ncomedy=(명) 코미디\nconvenient=(형) 편리한\nconvention=(명) 대회, 컨벤션 · convention center 컨벤션 센터\ncookie=(명) 쿠키, 과자\ncurrent=(형) 현재의\ncustoms=(명) 세관 · customs form 세관 신고서\ndaughter=(명) 딸\ndeclare=(동) (세관에) 신고하다\ndedication=(명) 헌신, 집념 · That's dedication. 대단한 집념이네요\ndefense=(명) 방어 · in my defense 변명하자면\ndesign=(명) 디자인 / (동) 디자인하다\ndetailed=(형) 자세한\ndig=(동) 파다 · dig through 뒤지다\ndoable=(형) 할 수 있는, 해 볼 만한\ndog=(명) 개 · hot dog 핫도그\ndollar=(명) 달러\ndouble-check=(동) 다시 확인하다\ndried=(형) 말린 · dried seaweed 김\nelementary=(형) 초등의 · elementary school 초등학교\neleven=(수) 11, 열하나\nendless=(형) 끝없는\nenergy=(명) 에너지, 기운\nescalator=(명) 에스컬레이터\nesim=(명) eSIM 이심 (내장형 유심)\nexample=(명) 예 · for example 예를 들어\nexcellent=(형) 훌륭한 · Excellent. 좋습니다\nexcited=(형) 신난, 설레는\nexciting=(형) 신나는, 흥미진진한\nexercise=(명) 운동\nexpert=(명) 전문가\nextensive=(형) 광범위한, 다양한\nfascinating=(형) 매우 흥미로운\nfast-paced=(형) 속도가 빠른, 바쁘게 돌아가는\nfifteen-minute=(형) 15분의\nfifty=(수) 50, 쉰\nfive-minute=(형) 5분의\nforeigner=(명) 외국인\nfork=(명) 포크\nform=(명) 양식, 서류 · fill out a form 서류를 작성하다\nforty-five=(수) 45\nfried=(형) 튀긴 · fried chicken 치킨\nfries=(명) 감자튀김\ngraphic=(형) 그래픽의 · graphic designer 그래픽 디자이너\ngreat-granddaughter=(명) 증손녀\ngreen=(형) 초록색의\nhassle=(명) 번거로운 일, 귀찮은 일\nheavy=(형) 무거운, (맛이) 진한\nhidden=(형) 숨겨진\nhighway=(명) 고속도로\nhill=(명) 언덕\nhistory=(명) 역사\nhonors=(명) do the honors 대표로 (영광스러운 일을) 하다\nhop=(동) 깡충 뛰다 · Hop in. 타세요\nhundred=(수) 100, 백\nimpress=(동) 감명을 주다\nimpressive=(형) 인상적인, 대단한\nincluding=(전) ~을 포함하여\ninformation=(명) 정보\nintention=(명) 의도\ninterest=(동) 관심을 끌다 · Can I interest you in ~? ~ 하시겠어요? / (명) 관심\ninterested=(형) 관심 있는\njacket=(명) 재킷\njapan=(고유) 일본\njealous=(형) 부러운, 질투하는\nlegendary=(형) 전설적인\nlevel=(명) 층, 수준\nlos=(고유) Los Angeles 로스앤젤레스\nlose=(동) 잃다 · lose one's mind 난리가 나다\nluggage=(명) 짐, 수하물\nmanage=(동) 해내다 · managed to ~ 간신히 ~했다\nmarathon=(명) 마라톤\nmarcus=(고유) 마커스 (이름)\nmark=(동) 표시하다\nmeat=(명) 고기\nmedium=(형) 중간의 · medium rare (스테이크) 미디엄 레어\nmessage=(명) 메시지\nmirror=(명) 거울\nmoment=(명) 잠깐, 순간 · whenever you have a moment 시간 되실 때\nmusic=(명) 음악\nnapa=(고유) 나파 (캘리포니아 와인 산지)\nnearest=(형) 가장 가까운 · round up to the nearest ~ ~ 단위로 올림하다\noctober=(명) 10월\nofficer=(명) 관리, 직원, 경찰관 · immigration officer 입국 심사관\norganized=(형) 정리가 잘된, 꼼꼼한\noriginal=(형) 원래의, 최초의\npack=(동) (짐을) 싸다, 챙기다\npackaged=(형) 포장된\npackaging=(명) 포장, 패키지\npart-time=(형) 시간제의, 파트타임의\npassenger=(명) 승객\npaul=(고유) 폴 (이름)\npersonal=(형) 개인적인\nperspective=(명) 관점, 시각\nphoto=(명) 사진\npickup=(명) 픽업, 승차 · rideshare pickups 차량 호출 승차장\npine=(명) 소나무 · Pine Street 파인 스트리트\npink=(형) 분홍색의 (스테이크가 덜 익은)\nplant=(명) 식물\nplayer=(명) 선수\npolicy=(명) 정책, 규칙\npour=(동) (술을) 따르다, 붓다\npress=(동) 누르다\nprice=(명) 가격\nprofessional=(형) 프로의, 전문적인\npurpose=(명) 목적 · purpose of your visit 방문 목적\nrare=(형) 드문, (고기가) 덜 익은 · medium rare 미디엄 레어\nreason=(명) 이유\nrecently=(부) 최근에\nreturn=(명) 귀환 · return flight 귀국 항공편\nribeye=(명) 립아이 (소고기 등심 스테이크)\nride=(명) 탈것, 승차 / (동) 타다\nrideshare=(명) 차량 호출 (서비스)\nround=(동) round up 올림하다\nrule=(명) 규칙, 예절\ns=(접미) 's (소유격·축약형)\nsalmon=(명) 연어\nscanner=(명) 스캐너, 판독기\nseaweed=(명) 해조류 · dried seaweed 김\nshouldn't=should not\nsim=(명) SIM card 유심 카드\nsing=(동) 노래하다\nskincare=(명) 스킨케어, 피부 관리 · skincare products 화장품\nskyline=(명) (도시의) 스카이라인\nsmooth=(형) 부드러운\nsnore=(동) 코를 골다\nsnuck=(동) sneak의 과거 · snuck up on me 나도 모르게 다가왔다\nsoju=(명) 소주\nson=(명) 아들\nsong=(명) 노래\nspace=(명) 공간, 자리\nspinach=(명) 시금치 · creamed spinach 크림 시금치\nstaff=(명) 직원\nstall=(명) 가판대, 노점\nstar=(명) 별 · five stars 별 다섯 개\nstood=(동) stand의 과거 · stood up 일어섰다\nsuch=(형) 그런, 그렇게 · such a long flight 그렇게 긴 비행\nsustainable=(형) 지속 가능한, 친환경의\nteach=(동) 가르치다\nthumb=(명) 엄지손가락\ntoast=(명) 건배 · make a toast 건배를 제의하다\ntourism=(명) 관광\ntrouble=(명) 곤란, 문제 · get someone into trouble ~를 곤란하게 하다\ntruffle=(명) 트러플, 송로버섯\ntrunk=(명) (자동차) 트렁크\ntwenty-third=(서수) 23일, 스물세 번째\ntwice=(부) 두 번\ntwo-day=(형) 이틀짜리의\nunited=(형) 연합한 · the United States 미국\nuniversity=(명) 대학교\nwaiter=(명) 웨이터, 종업원\nwall=(명) 벽\nwarn=(동) 경고하다, 미리 알려 주다\nwaterfront=(명) 물가, 해안 지구\nwi-fi=(명) 와이파이\nwindy=(형) 바람이 부는\nwonderful=(형) 아주 멋진\nwritten=(형) 쓰인 · written down 적어 둔\nyoung=(형) 젊은 · younger 더 젊은\nyuna=(고유) 유나 (한국 이름)\nzone=(명) 구역\nguidebook=(명) 여행 안내서\ncash=(명) 현금\ncarry=(동) 가지고 다니다, 운반하다\ncarrying=(동) carry의 -ing · Are you carrying ~? ~을 소지하고 계세요?\ncloser=(형) 더 가까운 (close의 비교급)\nsir=(호칭) 손님, 선생님 (남성에게 정중하게)\nhis=(대) 그의\nusing=(동) use의 -ing · I'm using that ~ 그걸 써먹을게요\nact=(동) 행동하다 · act up (기계가) 말썽을 부리다\nad=(명) 광고\naffect=(동) 영향을 주다\nahead=(부) 앞으로 · Go ahead. 말씀하세요, 어서 하세요\nair=(명) 공기, 바람 · fresh air 바깥 공기 · air conditioning 에어컨\napprove=(동) 승인하다\nargument=(명) 근거, 주장, 논쟁\nasia=(고유) 아시아\naudio=(명) 오디오, 소리\nauto=(명) 자동 (모드)\nbackup=(형) 예비의 · backup plan 대안, 플랜 B\nbased=(형) ~에 기반한, ~에 있는 · based on ~을 바탕으로 · based here 여기 소속인\nbell=(명) 벨 · bell desk (호텔) 짐 담당 데스크\nblow=(동) (바람이) 불다\nblurry=(형) 흐릿한\nbowl=(명) 그릇, 한 그릇\nbreakfast=(명) 아침 식사, 조식\nbrian=(고유) 브라이언 (이름)\nbudget=(명) 예산\nbuilt=(형) 지어진 · built around ~을 중심으로 만들어진\nbutton=(명) 버튼\nbye=(감) 안녕 (헤어질 때)\nchart=(명) 차트, 도표\nclean=(동) 청소하다 / (형) 깨끗한 · cleaner 더 깔끔한\ncliff=(명) 절벽\ncolleague=(명) 동료\nconcierge=(명) (호텔) 컨시어지, 안내 담당\nconditioning=(명) air conditioning 에어컨\nconfirmation=(명) 확인(서)\ncredit=(명) 신용 · credit card 신용카드\ndata=(명) 데이터, 자료\ndate=(명) 날짜\ndisappointed=(형) 실망한\ndocument=(명) 서류, 문서\ndrop=(동) 떨어뜨리다 · drop off 맡기다, 내려놓다\nexact=(형) 정확한\nexhausted=(형) 기진맥진한, 너무 지친\nexpensive=(형) 비싼\nfault=(명) 잘못, 책임\nfeature=(명) 기능, 특징\nfeedback=(명) 피드백, 의견\nferry=(명) 페리, 여객선\nfifteenth=(서수) 15일, 열다섯 번째\nfont=(명) 글꼴\nformal=(형) 격식을 차린\nforty=(수) 40, 마흔\ngarden=(명) 정원\ngoal=(명) 목표\nharbor=(명) 항구\nheadache=(명) 두통, 골칫거리\nheadphones=(명) 헤드폰\nhmm=(감) 음 (생각할 때)\nhousekeeping=(명) (호텔) 객실 청소 부서\nid=(명) 신분증 · photo ID 사진 있는 신분증\nimprovement=(명) 개선, 향상\ninclude=(동) 포함하다\ninstall=(동) 설치하다\nintegration=(명) 통합, 연동\ninternally=(부) 내부적으로\nisland=(명) 섬\nitalian=(형) 이탈리아의\nitself=(대) 그 자체 · the ride itself 이동 자체\nkevin=(고유) 케빈 (이름)\nkim=(고유) 김 (성씨)\nking=(명) 왕 · king room 킹사이즈 침대 객실\nlighthouse=(명) 등대\nlip=(명) 입술\nlobby=(명) 로비\nmaintenance=(명) 유지 보수 · maintenance team 시설팀\nmaria=(고유) 마리아 (이름)\nmeantime=(명) in the meantime 그동안에\nmediterranean=(형) 지중해의\nmoderately=(부) 적당히 · moderately priced 가격이 적당한\nms=(호칭) Ms. ~씨, ~님 (여성)\nmute=(명) 음소거 · on mute 음소거 상태인\nnap=(명) 낮잠 · take a nap 낮잠 자다\nnetwork=(명) 네트워크\nnightmare=(명) 악몽\nnoon=(명) 정오\none-page=(형) 한 페이지짜리의\noverall=(부) 전반적으로\npage=(명) 페이지, 화면\npatio=(명) 테라스, 파티오\nper=(전) ~당 · per person 1인당\npool=(명) 수영장\npositive=(형) 긍정적인\npossible=(형) 가능한 · as soon as possible 최대한 빨리\npriya=(고유) 프리야 (이름)\nprofile=(명) 프로필\nprovider=(명) 제공 업체 · payment provider 결제 업체\nramen=(명) 라멘\nrate=(명) 요금, 비율\nreact=(동) 반응하다\nreaction=(명) 반응\nredesign=(동) 다시 디자인하다\nreset=(동) 재설정하다, 초기화하다\nrestart=(동) 재시작하다, 재부팅하다\nresult=(명) 결과\nsandwich=(명) 샌드위치\nsection=(명) 부분, 섹션\nsent=(동) send의 과거 · the hotel sent me 호텔이 보내서 왔다\nseo-yeon=(고유) 서연 (한국 이름)\nsetting=(명) 설정 · settings 설정 메뉴\nsettle=(동) 정착하다 · settle in 자리를 잡다, 짐을 풀다\nseveral=(형) 몇몇의, 여러\nshame=(명) 아쉬운 일 · It would be a shame to ~ ~하면 아깝다\nshortcut=(명) 바로 가기, 지름길\nsilent=(형) 조용한, 소리가 없는\nsimplify=(동) 단순화하다\nsixty=(수) 60, 예순\nsize=(명) 크기, 규모\nsoft=(형) 부드러운 · soft launch 시범 출시\nsoo-min=(고유) 수민 (한국 이름)\nstore=(동) 보관하다 / (명) 가게\nswitch=(명) 스위치 / (동) 바꾸다, 전환하다\ntechnically=(부) 기술적으로, 엄밀히 말하면\ntest=(명) 테스트, 시험\ntester=(명) 테스트 사용자\ntesting=(명) 테스트, 시험 운영\nthermostat=(명) 온도 조절기\ntrail=(명) 산책로, 등산로\ntwelfth=(서수) 열두 번째의 · twelfth floor 12층\ntwenty-ninth=(서수) 29일, 스물아홉 번째\nuh-oh=(감) 이런, 아이고\nunderstandable=(형) 이해할 만한\nuser=(명) 사용자\nvegetarian=(형) 채식의 / (명) 채식주의자\nwebsite=(명) 웹사이트\nwithin=(전) ~ 이내에\nworst=(형) 최악의\nzoom=(동) zoom in 확대하다\nlayout=(명) 배치, 화면 구성\ncomment=(명) 의견, 논평\nempty=(형) 빈, 허전한\nu=(약어) U.S. 미국 (United States)\nable=(형) ~할 수 있는 · be able to ~할 수 있다\nabove=(전) ~보다 위에\nadditional=(형) 추가의\nadvice=(명) 조언\nafraid=(형) 두려운 · I'm afraid ~ 유감이지만 ~이에요\naisle=(명) 통로 · aisle seat 통로 쪽 좌석\nallergy=(명) 알레르기\namount=(명) 금액, 양\nankle=(명) 발목\nappointment=(명) 예약, 약속\naquarium=(명) 수족관\nbarcode=(명) 바코드\nbasic=(형) 기본적인\nbayside=(고유) 베이사이드 (지명)\nbench=(명) 벤치\nblank=(형) 빈 · leave ~ blank ~을 비워 두다\nbone=(명) 뼈\nbouquet=(명) 꽃다발\nbright=(형) 밝은 · brighter 더 밝은\nbroken=(형) 부러진, 고장 난\nbrother=(명) 남자 형제 (형, 오빠, 남동생)\ncashier=(명) 계산원\ncent=(명) 센트\nchair=(명) 의자\nchoose=(동) 고르다\nclipboard=(명) 클립보드 (서류판)\ncollection=(명) 컬렉션, 모음\ncolor=(명) 색, 색상\ncommon=(형) 흔한\ncompression=(명) 압박 · compression wrap 압박 붕대\ncondition=(명) 상태\nconfused=(형) 헷갈리는, 혼란스러운\nconversion=(명) 변환 · conversion chart 변환표\ncopy=(명) 사본\ncousin=(명) 사촌\ncross=(동) 건너다\ncruise=(명) 유람선, 크루즈\ncrutch=(명) 목발\ndark=(형) 어두운, 짙은\ndiane=(고유) 다이앤 (이름)\ndiscount=(명) 할인\ndoctor=(명) 의사, 선생님 (호칭)\ndr=(호칭) Dr. 의사·박사 (~ 선생님)\neighty=(수) 80, 여든\nemergency=(명) 응급, 비상 · emergency room 응급실\nevans=(고유) 에반스 (성)\neverywhere=(부) 어디에나\nexception=(명) 예외 · make an exception 예외로 하다\nexchange=(동) 교환하다 / (명) 교환\nfee=(명) 요금, 수수료\nfifth=(서수) 다섯 번째의 · Fifth Street 5번가\nfit=(명) (옷의) 핏, 맞음새 · relaxed fit 넉넉한 핏 / (동) 맞다\nfitting=(명) fitting room 탈의실\nflower=(명) 꽃\nfoot=(명) 발 (복수 feet), 피트 (약 30cm)\nfracture=(명) 골절\ngrocery=(명) 식료품 · grocery store 마트\nhe'd=he would / he had\nheal=(동) 낫다, 치유되다\ninstruction=(명) 설명, 지시\ninternational=(형) 국제의, 해외의\ninternationally=(부) 해외로, 국제적으로\nitemized=(형) 항목별로 나눈 · itemized receipt 상세 영수증\nitem=(명) 물품, 항목\njae-won=(고유) 재원 (한국 이름)\njeans=(명) 청바지\nlarge=(형) 큰 / (명) 라지 사이즈\nlee=(고유) 이 (성씨)\nleg=(명) 다리\nlegroom=(명) (좌석) 다리 공간\nlesson=(명) 교훈, 수업 · learn one's lesson 교훈을 얻다\nlife=(명) 삶, 인생\nligament=(명) 인대\nlimit=(명) 제한, 한도\nloose=(형) 헐거운, 흔들리는\nluckily=(부) 다행히\nlying=(동) lie(눕다)의 -ing · lying down 누워 있는\nmannequin=(명) 마네킹\nmedication=(명) 약, 약물\nmedicine=(명) 약\nmemory=(명) 기억\nmistake=(명) 실수\nmoderate=(형) 중간 정도의, 적당한\nnavy=(명) 네이비, 남색\nnearby=(부) 근처에\nninety-five=(수) 95\nnumbness=(명) 저림, 마비감\nnurse=(명) 간호사\nover-the-counter=(형) 처방전 없이 살 수 있는 (일반 의약품)\now=(감) 아야\nowe=(동) (돈을) 빚지다, 내야 하다\npackage=(명) 포장, 상자\npair=(명) 한 쌍, 한 벌 · a pair of crutches 목발 한 쌍\npaper=(명) 종이\npatient=(명) 환자\npeach=(명) 복숭아\npharmacist=(명) 약사\npharmacy=(명) 약국\npie=(명) 파이\npop=(동) 뚝 소리가 나다 · popping sound 뚝 하는 소리\nprimary=(형) 주된 · primary care doctor 주치의\nprogram=(명) 프로그램 · rewards program 포인트 적립 프로그램\nproper=(형) 적절한, 제대로 된\npurchase=(명) 구매\npurple=(형) 보라색의\nrefund=(명) 환불\nreimburse=(동) (비용을) 돌려주다 · get reimbursed 돌려받다\nreliever=(명) 완화제 · pain reliever 진통제\nrewards=(명) 보상, 적립 혜택\nring=(동) ring someone up 계산해 주다\nrock=(명) 돌, 바위\nroll=(동) 구르다 · roll one's ankle 발목을 삐다\nruin=(동) 망치다\nsale=(명) 판매, 세일 · on sale 세일 중인\nscale=(명) 척도 · on a scale from one to ten 1에서 10까지 중에\nscan=(동) 스캔하다, 찍다\nship=(동) 배송하다\nsituation=(명) 상황, 사정\nsixty-five=(수) 65\nsixty-four=(수) 64\nslightly=(부) 약간\nsold=(동) sell의 과거분사 · sold out 품절된\nsore=(형) 쑤시는, 아픈\nsprain=(명) 염좌, 삠 / (동) 삐다 · sprained ankle 삔 발목\nstock=(명) 재고 · in stock 재고가 있는\nstretch=(동) 늘이다, 펴다\nstyle=(명) 스타일, 취향\nsubmit=(동) 제출하다\nsunny=(형) 화창한\nswap=(동) 바꾸다, 교환하다\nsweater=(명) 스웨터\nswelling=(명) 붓기\nswollen=(형) 부은\ntall=(형) 키가 큰 · taller 더 큰\ntax=(명) 세금 · after tax 세금 포함\nthirty-day=(형) 30일의\ntingling=(명) 따끔거림, 저릿함\ntorn=(형) 찢어진\ntransfer=(명) 이동, 이전 · store transfer 매장 간 상품 이동\ntraveler=(명) 여행자\ntyler=(고유) 타일러 (이름)\nurgent=(형) 긴급한 · urgent care 긴급 진료소\nwaist=(명) 허리\nwalk-in=(명) 예약 없이 온 손님\nwear=(동) 입다, 착용하다\nweight=(명) 무게, 체중 · put weight on ~에 체중을 싣다\nwheelchair=(명) 휠체어\nworn=(동) wear의 과거분사 · never been worn 한 번도 안 입은\nworse=(형) 더 나쁜 · get worse 악화되다\nx-ray=(명) 엑스레이\nyep=(감) 응, 네 (yes의 구어)\ngrow=(동) 자라다 · grow up 크다, 성장하다\ncozy=(형) 아늑한\nlarger=(형) 더 큰 (large의 비교급)\ntuesday=(명) 화요일\ntoe=(명) 발가락\ntoes=(명) 발가락 (toe의 복수)\nshop=(동) 쇼핑하다 / (명) 가게\nannyeonghaseyo=(한국어) 안녕하세요\nbackground=(명) 배경 · background music 배경 음악\nbank=(명) 은행\nbeef=(명) 소고기\nbibimbap=(명) 비빔밥\nblock=(명) (도로의) 블록, 구역\nbrown=(형) 갈색의\nbump=(명) 흔들림, 덜컹거림 · hit some bumps (비행기가) 흔들리다\ncalifornia=(고유) 캘리포니아\ncaptain=(명) 기장, 선장\nceremony=(명) 의식 · ceremony for the dead 제사\ncharger=(명) 충전기\nchopsticks=(명) 젓가락\ncold=(명) 감기 · have a cold 감기에 걸리다 / (형) 추운\ncomforting=(형) 위안이 되는, 속이 편한\nconclusion=(명) 결론 · jump to conclusions 섣불리 단정하다\nconnect=(동) 연결하다 · connected to ~와 연결된\nconvenience=(명) 편의 · convenience store 편의점\nculturally=(부) 문화적으로\ncup=(명) 컵, 잔\ndecade=(명) 10년\ndescribe=(동) 묘사하다, 설명하다\ne-reader=(명) 전자책 단말기\neffect=(명) 효과 · sound effects 효과음\nemployee=(명) 직원\neunji=(고유) 은지 (한국 이름)\nfolks=(명) 여러분, 사람들 (친근한 표현)\nfootage=(명) (촬영된) 영상\nfootstep=(명) 발소리\nforgot=(동) forget의 과거\ngamsahamnida=(한국어) 감사합니다\ngarcia=(고유) 가르시아 (성)\nginseng=(명) 인삼\ngold=(형) 금색의 / (명) 금\ngrade=(동) 채점하다\ngrew=(동) grow의 과거 · grew up 자랐다\nhanbok=(명) 한복\nhate=(동) 싫어하다\nheat=(명) 열, 더위\nhello=(감) 안녕하세요, 여보세요\nhusband=(명) 남편\njin=(고유) 진 (한국 이름)\nleather=(명) 가죽\nlend=(동) 빌려주다\nlicense=(명) 면허(증) · driver's license 운전면허증\nmargaret=(고유) 마거릿 (이름)\nmild=(형) 순한, 맵지 않은\nmonster=(명) 괴물\nmud=(명) 진흙\nnoah=(고유) 노아 (이름)\noak=(명) 참나무 · Oak Street 오크 스트리트\norange=(명) 오렌지 · orange juice 오렌지 주스\npalace=(명) 궁, 궁전\nparents=(명) 부모님\npaste=(명) 반죽, 장 · red pepper paste 고추장\npocket=(명) 주머니\npolice=(명) 경찰 · police station 경찰서 · police report 경찰 신고서\nproud=(형) 자랑스러워하는 · be proud of ~을 자랑스러워하다\nrebecca=(고유) 레베카 (이름)\nrecover=(동) 회복하다\nregister=(명) 계산대\nrelieved=(형) 안심한\nresidential=(형) 주거의 · residential area 주거 지역\nretire=(동) 은퇴하다\nrice=(명) 쌀, 밥\nsamgyetang=(명) 삼계탕\nsat=(동) sit의 과거\nscarf=(명) 스카프, 목도리\nseatbelt=(명) 안전벨트 · seatbelt sign 좌석 벨트 표시등\nshoe=(명) 신발\nshook=(동) shake의 과거 · the plane shook 비행기가 흔들렸다\nsidewalk=(명) 인도, 보도\nsoda=(명) 탄산음료\nsoup=(명) 국, 수프\nsponge=(명) 스펀지\nsqueeze=(동) 쥐어짜다\nstatus=(명) 상태, 진행 상황\nstrange=(형) 이상한\nsuspicious=(형) 수상한\nthirty-two=(수) 32\nthoughtful=(형) 사려 깊은, 세심한\ntough=(형) 힘든, 어려운\ntraditional=(형) 전통적인\ntransportation=(명) 교통 · transportation card 교통카드\ntrash=(명) 쓰레기 · trash can 쓰레기통\nturbulence=(명) 난기류\numbrella=(명) 우산\nupset=(형) 속상한, 기분 나쁜\nvoice=(명) 목소리 · keep your voice down 목소리를 낮추다\nwallet=(명) 지갑\nwet=(형) 젖은\nzip=(동) 지퍼를 잠그다 · zipped 지퍼를 잠근\nzipper=(명) 지퍼\nofficial=(형) 공식적인\nfingers=(명) 손가락 · keep my fingers crossed 행운을 빌다\naccept=(동) 받아들이다, 인정하다\nuseful=(형) 유용한\nalarm=(명) 경보, 알람 · fire alarm 화재경보기\nalive=(형) 살아 있는 · eaten alive (모기에) 엄청 물린\nancestor=(명) 조상\nantisocial=(형) 비사교적인\nappetite=(명) 식욕\nargue=(동) 논쟁하다, 말다툼하다\narmy=(명) 군대 · enough food for an army 엄청 많은 음식\nathlete=(명) 운동선수\navenue=(명) 대로, 애비뉴\nbakery=(명) 빵집\nbathroom=(명) 화장실\nbatch=(명) 한 번에 만드는 양, 한 판\nbear=(명) 곰\nbeginner=(명) 초보자\nbold=(형) 대담한\nburger=(명) 버거\ncamp=(동) 캠핑하다\ncampfire=(명) 캠프파이어, 모닥불\ncamping=(명) 캠핑\ncampsite=(명) 캠핑장 자리\ncandle=(명) 양초, 향초\ncards=(명) 카드 게임 · play cards 카드놀이하다\ncarsick=(형) 차멀미하는\ncelsius=(명) 섭씨\nchalk=(명) (클라이밍) 초크, 분필\ncheer=(동) 응원하다\nchew=(동) 씹다\nchloe=(고유) 클로이 (이름)\nchuseok=(고유) 추석\nclimb=(동) 오르다, 클라이밍하다\nclimbing=(명) 클라이밍, 암벽 등반\nclinic=(명) 병원, 의원\nclothes=(명) 옷\ncoat=(명) 코트, 외투\ncommunity=(명) 지역 사회 · community center 주민 센터\nconvert=(동) 바꾸다, 환산하다\nconvince=(동) 설득하다\ncookout=(명) 야외 바비큐 파티\ncracker=(명) 크래커 · graham cracker 그레이엄 크래커\ndaytime=(명) 낮\ndegree=(명) 도 (온도)\ndifferent=(형) 다른 · a different story 얘기가 다르다\ndip=(명) 딥 소스\ndocumentary=(명) 다큐멘터리\ndoenjang=(명) 된장 · doenjang jjigae 된장찌개\ndorm=(명) 기숙사\ndrama=(명) 드라마\ndry=(형) 마른, 건조한\neasily=(부) 쉽게\nepisode=(명) (드라마의) 회, 에피소드\nethan=(고유) 이선 (이름)\nfell=(동) fall의 과거 · fell off 떨어졌다\nfield=(명) 경기장, 들판\nfilm=(동) 촬영하다\nfire=(명) 불 · fire alarm 화재경보기\nfirewood=(명) 장작\nfitness=(명) 운동, 건강 · fitness app 운동 앱\nflashlight=(명) 손전등\nforever=(부) 영원히\nfreshman=(명) 1학년 · freshman year 1학년 때\nfrustrating=(형) 답답한, 짜증 나는\ngas=(명) 기름, 휘발유 · split the gas 기름값을 나누다\ngear=(명) 장비\nglamping=(명) 글램핑\ngooey=(형) 끈적끈적한, 쫀득한\ngraham=(명) graham cracker 그레이엄 크래커\ngrandmother=(명) 할머니\ngrandparents=(명) 조부모\ngrandpa=(명) 할아버지\ngym=(명) 체육관, 헬스장 · climbing gym 클라이밍장\nhair=(명) 머리카락\nhat=(명) 모자\nhealthy=(형) 건강한\nheight=(명) 높이 · terrified of heights 고소공포증이 있는\nhometown=(명) 고향\nhorrified=(형) 기겁한, 질겁한\nhyun-woo=(고유) 현우 (한국 이름)\nindoor=(형) 실내의\ninjury=(명) 부상\ninstagram=(고유) 인스타그램\ninstant=(형) 즉석의 · instant noodles 라면\ninterrupt=(동) 끼어들다, 방해하다\njess=(고유) 제스 (이름)\nk-pop=(명) 케이팝\nkayak=(명) 카약 / kayaking 카약 타기\nkimbap=(명) 김밥\nknee=(명) 무릎\nkoreatown=(고유) 코리아타운\nlake=(명) 호수\nlaugh=(동) 웃다 · laugh at ~을 비웃다, ~에 웃다\nlayer=(명) 겹 · pack layers 겹쳐 입을 옷을 챙기다\nleaf=(명) 나뭇잎 (복수 leaves)\nleaves=(명) 나뭇잎들 (leaf의 복수)\nletter=(명) 글자, 편지 · in big letters 큰 글씨로\nmaple=(명) 단풍나무 · Maple Avenue 메이플 애비뉴\nmarshmallow=(명) 마시멜로\nmessy=(형) 지저분한\nmingle=(동) (사람들과) 어울리다\nminji=(고유) 민지 (한국 이름)\nmom=(명) 엄마\nmosquito=(명) 모기\nmountain=(명) 산 · a mountain of ~ 산더미 같은\nneighbor=(명) 이웃\nobviously=(부) 당연히, 분명히\nolivia=(고유) 올리비아 (이름)\npancake=(명) 팬케이크 · seafood pancake 해물파전\npasta=(명) 파스타\nphysical=(형) 신체의 · physical therapist 물리치료사\npicnic=(명) 소풍 · picnic table 피크닉 테이블\npiece=(명) 조각\nplay=(동) (운동·게임을) 하다\nplaylist=(명) 플레이리스트, 재생 목록\npole=(명) 막대 · tent poles 텐트 폴대\npopcorn=(명) 팝콘\npost=(동) (사진·글을) 올리다\nraccoon=(명) 너구리 (미국 너구리)\nrack=(명) 선반 · roof rack 루프랙\nrain=(동) 비가 오다 / (명) 비\nrainy=(형) 비 오는\nrecipe=(명) 레시피, 조리법\nregret=(동) 후회하다\nrelative=(명) 친척\nrespect=(명) 존경 · pay respect to ~에게 경의를 표하다\nresponsibility=(명) 책임\nrhythm=(명) 리듬\nrice cake=(명) 떡\nroof=(명) 지붕\nroute=(명) 경로, (클라이밍) 루트\nryan=(고유) 라이언 (이름)\ns'more=(명) 스모어 (마시멜로·초콜릿 크래커 간식)\ns'mores=(명) 스모어 (복수)\nscary=(형) 무서운\nscratch=(명) from scratch 처음부터\nsearch=(동) 검색하다, 찾다\nseen=(동) see의 과거분사\nsemester=(명) 학기\nshake=(동) 떨다, 흔들다 · shaking 떨리는\nshotgun=(명) 조수석 (구어) · get shotgun 조수석을 차지하다\nshower=(명) 샤워(실)\nshy=(형) 수줍은, 소심한\nsmell=(동) 냄새가 나다\nsoccer=(명) 축구\nsock=(명) 양말\nspray=(명) 스프레이 · bug spray 벌레 퇴치제\nsquish=(동) 눌러 으깨다\nsticky=(형) 끈적끈적한\nstove=(명) 버너, 레인지 · camping stove 캠핑 버너\nsunscreen=(명) 선크림\nswim=(동) 수영하다\ntakeout=(명) 포장 음식\ntarp=(명) 방수포\ntent=(명) 텐트\nterrified=(형) 겁에 질린 · terrified of heights 고소공포증이 있는\ntexas=(고유) 텍사스\nthanksgiving=(명) 추수감사절\ntherapist=(명) 치료사\nthirty-five=(수) 35\ntire=(명) 타이어\nturkey=(명) 칠면조\nvillage=(명) 마을\nvote=(동) 투표하다 · I vote we ~ ~하는 데 한 표\nwaterproof=(형) 방수의\nwhatever=(대) ~하는 것은 무엇이든\nwinter=(명) 겨울\nwool=(명) 양모, 울\nzero=(수) 0, 제로\nburn=(동) 태우다, (피부가) 타다\ncake=(명) 케이크 · rice cakes 떡, 송편\n\nfarther=(형) 더 먼 (far의 비교급)\nafterward=(부) 그 후에, 나중에\nwonder=(동) 궁금해하다\nwondered=(동) wonder의 과거 · I've always wondered 늘 궁금했다\naccidentally=(부) 실수로, 우연히\nactor=(명) 배우\nactress=(명) 여배우\nallergic=(형) 알레르기가 있는\nasleep=(형) 잠든 · fall asleep 잠들다\naward=(명) 상\nbaby=(명) 아기\nblood=(명) 피 · high blood pressure 고혈압\nbody=(명) 몸\nbonus=(명) 보너스, 덤\nbored=(형) 지루한\nbreathe=(동) 숨 쉬다\nbutter-flavored=(형) 버터 맛의\ncaramel=(명) 캐러멜\ncardboard=(명) 골판지, 판지\nchallenge=(명) 도전 · Challenge accepted. 도전 받아들인다\ncheese=(명) 치즈\ncitron=(명) 유자 · citron tea 유자차\nclub=(명) 모임, 클럽 · book club 독서 모임\ncode=(명) 코드, 인증번호\ncommercial=(명) 광고\ncompare=(동) 비교하다\ncomputer=(명) 컴퓨터\ncongratulations=(감) 축하해요\ncontain=(동) 포함하다, 들어 있다\ncough=(명) 기침 / (동) 기침하다\ncrime=(명) 범죄\ncritic=(명) 평론가\ncut=(명) 편집본 · director's cut 감독판\ndefend=(동) 방어하다, 옹호하다\ndigital=(형) 디지털의\ndirector=(명) 감독\ndisposable=(형) 일회용의\ndouble=(동) 두 배로 하다 · double up 겹치다, 중복하다\ndrag=(동) 질질 끌다, (이야기가) 늘어지다\ndrowsy=(형) 졸리는\nearth=(명) 지구\nelectronic=(형) 전자의\nembarrassing=(형) 창피한\nemotional=(형) 감정적인 · get emotional 감정이 북받치다\nenter=(동) 입력하다, 들어가다\nfake=(형) 가짜의\nfever=(명) 열\nflavor=(명) 맛, 향\nflu=(명) 독감\nfluid=(명) 수분, 액체 · drink plenty of fluids 수분을 충분히 섭취하다\ngenerally=(부) 일반적으로, 대체로\nginger=(명) 생강 · ginger tea 생강차\nhand=(명) 손 · hand sanitizer 손 소독제\nhealth=(명) 건강 · health conditions 지병, 건강 상태\nhelmet=(명) 헬멧\nherbal=(형) 허브의 · herbal tea 허브차\nhilarious=(형) 아주 웃긴\nhopeful=(형) 희망적인\nimmediately=(부) 즉시\ningredient=(명) 성분, 재료\ninterpretation=(명) 해석 · open to interpretation 해석의 여지가 있는\ninterview=(명) 인터뷰\njar=(명) 병, 단지\njosh=(고유) 조쉬 (이름)\nlie=(동) 눕다 · lie down 눕다\nlonely=(형) 외로운\nlow=(형) 낮은 · The bar is pretty low. 기준이 낮다\nloser=(명) 진 사람\nlozenge=(명) 목캔디, 정제 · throat lozenges 목캔디\nmask=(명) 마스크\nmember=(명) 회원\nmix=(동) 섞다\nmystery=(명) 추리, 미스터리\nnewborn=(명) 신생아\nnighttime=(명) 밤 · nighttime cold medicine 밤용 감기약\nnose=(명) 코 · stuffy nose 코막힘 · My nose is running. 콧물이 나요\nolder=(형) 나이가 더 많은 · older brother 형, 오빠\noverthink=(동) 너무 깊이 생각하다\npeace=(명) 평화\npowerful=(형) 강렬한, 강력한\npressure=(명) 압력 · high blood pressure 고혈압\nprove=(동) 증명하다\nreader=(명) 단말기 · card reader 카드 단말기\nrole=(명) 역할, 배역\nromantic=(형) 로맨틱한 · romantic comedy 로맨틱 코미디\nsanitizer=(명) 소독제 · hand sanitizer 손 소독제\nscene=(명) 장면\nsettle=(동) 해결하다 · settle this once and for all 확실히 결판내다\nshot=(명) (영화의) 장면, 숏\nsick=(형) 아픈 · get someone sick ~에게 병을 옮기다\nsleepy=(형) 졸린\nspanish=(명) 스페인어\nspoiler=(명) 스포일러\nstreaming=(명) 스트리밍 · streaming services 스트리밍 서비스\nstuffy=(형) (코가) 막힌\nsubtitle=(명) 자막\nswallow=(동) 삼키다\nswear=(동) 맹세하다 · swear by ~을 철석같이 믿다\nsymptom=(명) 증상\ntheater=(명) 극장, 영화관\nthermometer=(명) 체온계, 온도계\nthicker=(형) 더 두꺼운\nthirty-nine=(수) 39\nthriller=(명) 스릴러\nthroat=(명) 목구멍 · sore throat 인후통\ntissue=(명) 휴지, 티슈\ntwist=(명) 반전\nuncle=(명) 삼촌\nuncomfortable=(형) 불편한\nunless=(접) ~하지 않는 한\nvisual=(명) 영상미, 시각 효과 (주로 복수)\nwash=(동) 씻다\nwave=(명) 파도\nwherever=(접) 어디든 ~하는 곳에\nwin=(동) 이기다, (상을) 받다\nwon=(동) win의 과거\nyerin=(고유) 예린 (한국 이름)\nyourselves=(대) 너희 자신 · for yourselves 직접\nkayla=(고유) 케일라 (이름)\ndong-hyun=(고유) 동현 (한국 이름)\nangela=(고유) 앤젤라 (이름)\nnate=(고유) 네이트 (이름)\naisle=(명) 통로 · aisle seven 7번 통로\nallow=(동) 허락하다 · No spoilers allowed. 스포일러 금지\nallowed=(형) 허용된\nclassic=(명) 고전, 클래식 / (형) 전형적인\ndetail=(명) 세부 사항\nlanguage=(명) 언어\nmedical=(형) 의학의, 의료의\ntwo-person=(형) 2인의\nadopt=(동) 입양하다\nadvocate=(명) 옹호자 · play devil's advocate 일부러 반대 입장을 취하다\nai=(약어) AI 인공지능\nam=(동) be의 1인칭 현재 · I am. 네, 해요\nanxiety=(명) 불안(감)\nartificial=(형) 인공의 · artificial intelligence 인공지능\nawkward=(형) 어색한\nblown=(형) blown away 깜짝 놀란, 감탄한\nbow=(동) 고개 숙여 인사하다\nboyfriend=(명) 남자 친구\nbrain=(명) 뇌, 머리\nbroke=(동) break의 과거 · broke up 헤어졌다\nbrowser=(명) (인터넷) 브라우저\nchaos=(명) 혼돈, 난장판\nchris=(고유) 크리스 (이름)\ncompetitive=(형) 경쟁이 치열한\ncompetitor=(명) 경쟁사, 경쟁자\ndecision=(명) 결정\nderek=(고유) 데릭 (이름)\ndevil=(명) 악마 · devil's advocate 일부러 반대하는 사람\ndistance=(명) 거리 · long distance 장거리 (연애)\ndream=(명) 꿈 · dream company 꿈의 회사\nemily=(고유) 에밀리 (이름)\nexhausting=(형) 지치게 하는\nexist=(동) 존재하다\nfact=(명) 사실 · the fact that ~라는 사실\nfavor=(명) 부탁, 호의 · return the favor 신세를 갚다\nfear=(명) 두려움\nfortune=(명) 큰돈, 재산 · spend a fortune 큰돈을 쓰다\nfourteen=(수) 14\nfourteen-hour=(형) 14시간의\nfreezer=(명) 냉동실\nfurniture=(명) 가구\nfuture=(명) 미래\nguilty=(형) 찔리는 · Guilty. 인정, 찔리네\nheartbeat=(명) 심장 박동 · in a heartbeat 당장, 망설임 없이\nhuh=(감) 그래요?, 흠\nhype=(명) 과장된 관심, 소문 · worth the hype 소문만큼 좋은\nimpression=(명) 인상 · make a good impression 좋은 인상을 주다\nindustry=(명) 업계, 산업\nintelligence=(명) 지능 · artificial intelligence 인공지능\njiyoon=(고유) 지윤 (한국 이름)\njudge=(동) 판단하다, 비난하다 · I'm not judging. 뭐라 하는 거 아니야\nlaura=(고유) 로라 (이름)\nlease=(명) 임대 계약\nleftover=(형) 남은 / (명) 남은 음식\nlinkedin=(고유) 링크드인\nlogistics=(명) 물류\nloyalty=(명) 충성도 · customer loyalty 고객 충성도\nmature=(형) 성숙한\nmin-seok=(고유) 민석 (한국 이름)\nmonstera=(명) 몬스테라 (식물)\nobvious=(형) 뻔한, 티 나는\nopportunity=(명) 기회\nowner=(명) 주인, 사장\npanel=(명) 패널 토론\npitch=(명) (짧은) 소개, 홍보 · sales pitch 영업 멘트\npizza=(명) 피자\nplatform=(명) 플랫폼\nposition=(명) 자리, 직책\npotential=(형) 잠재적인\npredict=(동) 예측하다\npretend=(동) ~인 척하다\npurely=(부) 순전히\nqr=(약어) QR code QR 코드\nraj=(고유) 라지 (이름)\nretail=(명) 소매, 리테일\nsalary=(명) 연봉, 월급\nscenario=(명) 시나리오, 상황 · worst-case scenario 최악의 경우\nselfish=(형) 이기적인\nset=(형) 정해진 · a set time 정해진 시간\nshove=(동) 쑤셔 넣다\nsomeday=(부) 언젠가\ntablet=(명) 태블릿\ntech=(형) 기술의 · tech event 테크 행사\ntechnical=(형) 기술적인\ntopic=(명) 주제\nunromantic=(형) 낭만 없는\nweird=(형) 이상한\nworst-case=(형) 최악의 · worst-case scenario 최악의 시나리오\nreceive=(동) 받다\napologize=(동) 사과하다\nbalcony=(명) 발코니\nbarbara=(고유) 바바라 (이름)\nbarbershop=(명) 이발소\nbedroom=(명) 침실\nboot=(명) 부츠, 장화\nbread=(명) 빵\ncalmly=(부) 차분하게\ncap=(명) 모자 · baseball cap 야구 모자\ncleanliness=(명) 청결\nclosest=(형) 가장 가까운\ncloset=(명) 수납장, 벽장\ncompete=(동) 경쟁하다 · I can't compete with that. 그건 못 이기겠네\ncouch=(명) 소파\nd=(알파벳) D · 7D 7D호\ndear=(호칭) (친근하게) 얘야, 이봐요\ndescription=(명) 설명\ndirty=(형) 더러운\ndocument=(동) 기록하다 · documenting 기록하는 것\ndrum=(명) 드럼\ndryer=(명) 건조기\nfreezing=(형) 얼어붙을 듯한 · freezing cold 얼음장처럼 차가운\ngray=(형) 흐린, 회색의\ngreg=(고유) 그렉 (이름)\ngrip=(명) 접지력, 잡는 힘\nh-k-seven-three-eight-five=(번호) 예약 번호 H-K-7385\nhaircut=(명) 이발 · get a haircut 머리를 자르다\nhall=(명) 복도\nheater=(명) 히터 · water heater 온수기\nhoodie=(명) 후드티\nhospital=(명) 병원\nhug=(동) 껴안다\nhumid=(형) 습한\nicy=(형) 얼음이 언, 미끄러운\njasmine=(고유) 재스민 (이름)\njersey=(명) (운동) 유니폼\nknock=(동) 두드리다, 노크하다\nlab=(명) 실험실\nlate=(형) 고인이 된 · my late husband 돌아가신 남편\nlaundry=(명) 빨래\nlisting=(명) (숙소) 등록 정보, 설명\nlockbox=(명) 키 보관함\nlounge=(명) 라운지, 휴게실\nmachine=(명) 기계 · washing machine 세탁기\nmother=(명) 어머니\nmrs=(호칭) Mrs. ~ 부인\nnoisy=(형) 시끄러운\npajamas=(명) 잠옷\npartial=(형) 부분적인 · partial refund 부분 환불\npatterson=(고유) 패터슨 (성)\nplayoffs=(명) 플레이오프\npolitics=(명) 정치\npolite=(형) 예의 바른\nproperty=(명) 부동산, 숙소\nraise=(동) 기르다 · raised you well 잘 키웠다\nreflect=(동) 반영하다\nremaining=(형) 남은\nresearcher=(명) 연구원\nreview=(명) 후기, 리뷰\nseojun=(고유) 서준 (한국 이름)\nsheet=(명) (침대) 시트\nshown=(동) show의 과거분사\nsink=(명) 싱크대, 세면대\nsofa=(명) 소파 · sofa bed 소파 침대\nsolution=(명) 해결책\nstandard=(명) 기준\nstorage=(명) 창고, 보관\nsugar=(명) 설탕\ntank=(명) 탱크\nthank-you=(명) 감사의 표시\ntony=(고유) 토니 (이름)\ntv=(명) TV\nunfair=(형) 불공평한\nupload=(동) 올리다, 업로드하다\nwasher=(명) 세탁기\nwind=(명) 바람\nyell=(동) 소리 지르다\nyuri=(고유) 유리 (한국 이름)\ntemperature=(명) 기온, 온도\nrainy=(형) 비가 오는 · rainy season 장마\nbelow=(전) ~ 아래로 · below zero 영하\nboring=(형) 지루한\ncomplain=(동) 불평하다, 항의하다\ndecember=(명) 12월\njuly=(명) 7월\nresearch=(명) 연구\nsports=(명) 스포츠\nsuddenly=(부) 갑자기\naccording=(전) according to ~에 따르면\nooh=(감) 오, 우와";
+</script>
+<script>
+(() => {
+"use strict";
+const I = {
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 6.2v11.6a.8.8 0 0 1-1.2.7L10 13a1.2 1.2 0 0 1 0-2l8.8-5.5a.8.8 0 0 1 1.2.7z"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 6.2v11.6a.8.8 0 0 0 1.2.7L14 13a1.2 1.2 0 0 0 0-2L5.2 5.5A.8.8 0 0 0 4 6.2z"/></svg>',
+  spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+  starOn:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+  talk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v2.5L16 18h-3"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path d="M9 7.5h7"/></svg>',
+  quote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
+};
+I.plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+I.more = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+I.repeat = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
+I.video = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="14" rx="2.5"/><path d="M17.5 10l4-2.5v9l-4-2.5z"/></svg>';
+
+/* ---------- dictionary & text helpers ---------- */
+const DICT = {};
+DICT_SRC.split("\n").forEach(l => { const i = l.indexOf("="); if (i > 0) DICT[l.slice(0, i).trim().toLowerCase()] = l.slice(i + 1).trim(); });
+const TOK = /[\p{L}]+(?:[-'’][\p{L}]+)*/gu;
+const norm = w => w.toLowerCase().replace(/’/g, "'");
+function cands(w) {
+  w = norm(w);
+  const c = [w];
+  const add = x => { if (x && !c.includes(x)) c.push(x); };
+  if (w.endsWith("'s")) add(w.slice(0, -2));
+  const rules = [["ies","y"],["s",""],["es",""],["ied","y"],["ed",""],["ed","e"],["ing",""],["ing","e"],["ly",""],["ier","y"],["iest","y"],["er",""],["est",""]];
+  for (const [suf, rep] of rules) {
+    if (w.endsWith(suf) && w.length - suf.length >= 2) {
+      const b = w.slice(0, -suf.length) + rep; add(b);
+      if (rep === "" && b.length > 2 && b[b.length - 1] === b[b.length - 2]) add(b.slice(0, -1));
+    }
+  }
+  return c;
+}
+function lookup(word, L) {
+  const g = (L && L.gloss) || {};
+  for (const c of cands(word)) { if (g[c]) return { key: c, m: g[c] }; }
+  for (const c of cands(word)) { if (DICT[c]) return { key: c, m: DICT[c] }; }
+  return null;
+}
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[ch]));
+const pretty = s => String(s).replace(/'/g, "’");
+const fmt = t => { t = Math.max(0, t || 0); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = Math.floor(t % 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
+const toSec = s => { if (s == null || s === "") return null; s = String(s).trim(); if (/^\d+(\.\d+)?$/.test(s)) return +s; const p = s.split(":").map(Number); if (p.some(isNaN)) return null; return p.reduce((a, b) => a * 60 + b, 0); };
+function wordsHtml(text, i, L) {
+  let out = "", last = 0;
+  const t = pretty(text);
+  t.replace(TOK, (m, off) => {
+    out += esc(t.slice(last, off));
+    const r = lookup(m, L);
+    const saved = r && S.words[r.key] ? " saved" : "";
+    out += `<span class="w${saved}" role="button" tabindex="0" data-i="${i}" data-w="${esc(m)}">${esc(m)}</span>`;
+    last = off + m.length; return m;
+  });
+  return out + esc(t.slice(last));
+}
+function ytId(url) {
+  url = (url || "").trim();
+  if (/^[\w-]{11}$/.test(url)) return url;
+  const m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- storage (swappable later, e.g. Firebase) ---------- */
+const Store = {
+  db: null,
+  async open() {
+    if (!window.indexedDB) return;
+    await new Promise(res => {
+      try {
+        const r = indexedDB.open("yt-shadowing", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("kv");
+        r.onsuccess = () => { this.db = r.result; res(); };
+        r.onerror = () => res();
+      } catch (e) { res(); }
+    });
+  },
+  get(k) {
+    if (!this.db) { try { return Promise.resolve(JSON.parse(localStorage.getItem("ytsh:" + k))); } catch (e) { return Promise.resolve(undefined); } }
+    return new Promise(res => { try { const q = this.db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); } catch (e) { res(undefined); } });
+  },
+  set(k, v) {
+    if (!this.db) { try { localStorage.setItem("ytsh:" + k, JSON.stringify(v)); } catch (e) { toast("저장 공간이 부족해요. 백업 후 오래된 영상을 지워 주세요"); } return Promise.resolve(); }
+    return new Promise(res => { try { const tx = this.db.transaction("kv", "readwrite"); tx.objectStore("kv").put(JSON.parse(JSON.stringify(v)), k); tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } });
+  }
+};
+const S = { tomb: { words: {}, sentences: {}, lessons: {} }, lessons: {}, words: {}, sentences: {}, prefs: { fb: null, syncKey: true, rate: 1, showKo: true, key: "", model: "", pause: 1.2, repeat: false, shadow: false, mini: false, models: [] } };
+const saveT = {};
+function save(part) { clearTimeout(saveT[part]); saveT[part] = setTimeout(() => { Store.set(part, S[part]); if (typeof schedulePush === "function") schedulePush(part); }, 250); }
+async function loadAll() {
+  await Store.open();
+  for (const k of ["lessons", "words", "sentences", "prefs", "tomb"]) {
+    const v = await Store.get(k);
+    if (v && typeof v === "object") S[k] = k === "prefs" ? Object.assign(S.prefs, v) : k === "tomb" ? Object.assign(S.tomb, v) : v;
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+}
+
+/* ---------- speech (word pronunciation only) ---------- */
+const synth = window.speechSynthesis;
+function enVoice() { if (!synth) return null; const v = synth.getVoices() || []; return v.find(x => /^en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; }
+function sayWord(text) {
+  if (!synth) { toast("이 브라우저는 발음 듣기를 지원하지 않아요"); return; }
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(String(text).replace(/’/g, "'"));
+  const v = enVoice(); u.lang = (v && v.lang) || "en-US"; if (v) u.voice = v; u.rate = 0.95;
+  synth.speak(u);
+}
+
+/* ---------- Gemini ---------- */
+const GEM = "https://generativelanguage.googleapis.com/v1beta";
+function gemErr(status, j) {
+  const msg = (j && j.error && j.error.message) || "";
+  if (status === 400 && /API key/i.test(msg)) return "API 키가 올바르지 않아요. 설정에서 키를 다시 확인해 주세요.";
+  if (status === 400 && /youtube|video|file_uri|fileUri|unsupported/i.test(msg)) return "이 영상은 분석할 수 없어요. 공개 영상인지 확인해 주세요. (" + msg + ")";
+  if (status === 403) return "이 API 키로는 요청할 수 없어요. 키 권한이나 제한 설정을 확인해 주세요. (" + msg + ")";
+  if (status === 404) return "선택한 모델을 찾을 수 없어요. 설정에서 모델을 다시 골라 주세요.";
+  if (status === 429) return "무료 사용 한도에 걸렸어요. 잠시 후 자동으로 다시 시도해요.";
+  if (status >= 500) return "Gemini 서버가 혼잡해요. 잠시 후 다시 시도해요.";
+  return "요청이 실패했어요 (" + status + "). " + msg;
+}
+function retrySecs(j) {
+  try { const d = (j.error.details || []).find(x => /RetryInfo/.test(x["@type"])); if (d && d.retryDelay) return Math.ceil(parseFloat(d.retryDelay)); } catch (e) {}
+  return 0;
+}
+function quotaKind(j) {
+  const msg = ((j && j.error && j.error.message) || "");
+  let ids = "", zero = /limit:\s*0\b/i.test(msg);
+  try { (j.error.details || []).forEach(d => (d.violations || []).forEach(v => { ids += " " + (v.quotaId || "") + " " + (v.quotaMetric || ""); if (String(v.quotaValue) === "0") zero = true; })); } catch (e) {}
+  if (zero) return "zero";
+  if (/PerDay|per_day|daily/i.test(ids + " " + msg)) return "day";
+  return "minute";
+}
+async function gemFetch(path, body, timeoutMs) {
+  if (!S.prefs.key) throw Object.assign(new Error("설정에서 Gemini API 키를 먼저 입력해 주세요."), { fatal: true });
+  let r; const ac = window.AbortController ? new AbortController() : null;
+  const to = ac ? setTimeout(() => ac.abort(), timeoutMs || 300000) : 0;
+  try {
+    r = await fetch(GEM + path, { method: body ? "POST" : "GET", signal: ac ? ac.signal : undefined, headers: Object.assign({ "x-goog-api-key": S.prefs.key }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
+  } catch (e) {
+    clearTimeout(to);
+    if (e && e.name === "AbortError") throw Object.assign(new Error("Gemini 응답이 너무 오래 걸렸어요."), { status: 0, raw: "응답 시간 초과" });
+    throw Object.assign(new Error("인터넷 연결을 확인해 주세요."), { status: 0, raw: "요청 실패: " + (e && e.message || e) + (location.protocol === "file:" ? " (저장된 파일로 열어서 막혔을 수 있어요)" : "") });
+  }
+  const txt = await r.text(); clearTimeout(to);
+  let j = null; try { j = JSON.parse(txt); } catch (e) {}
+  if (!r.ok) {
+    const raw = ((j && j.error && j.error.message) || txt || "").slice(0, 300);
+    const err = Object.assign(new Error(gemErr(r.status, j)), { status: r.status, retry: retrySecs(j), raw, fatal: [400, 401, 403, 404].includes(r.status) });
+    if (r.status === 429) {
+      err.quota = quotaKind(j);
+      if (err.quota === "zero") Object.assign(err, { fatal: true, message: `지금 모델(${pickModel()})은 무료로 쓸 수 없는 모델이에요. 설정 → 사용할 모델에서 다른 모델을 골라 주세요. 무료 한도가 있는 모델은 보통 이름에 flash나 flash-lite가 들어가요.` });
+      if (err.quota === "day") Object.assign(err, { daily: true, message: "오늘 무료 한도를 다 썼어요." });
+    }
+    throw err;
+  }
+  return j;
+}
+async function listModels() {
+  const j = await gemFetch("/models?pageSize=200");
+  const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini/i.test(m.name) && !/image|tts|audio|live|embed|robotics|computer|veo|imagen|learnlm/i.test(m.name)).map(m => m.name.replace(/^models\//, ""));
+  const ver = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; };
+  const rank = n => (/flash/.test(n) && !/lite/.test(n) ? 3 : /flash-lite/.test(n) ? 2 : /pro/.test(n) ? 1 : 0) - (/preview|exp/.test(n) ? 0.5 : 0);
+  ms.sort((a, b) => (ver(b) - ver(a)) || (rank(b) - rank(a)) || a.localeCompare(b));
+  return ms;
+}
+const exhausted = () => { const x = S.prefs.exhausted || {}; const now = Date.now(); return Object.keys(x).filter(m => x[m] > now); };
+function pickModel() {
+  const ex = exhausted();
+  if (S.prefs.model && !ex.includes(S.prefs.model)) return S.prefs.model;
+  const list = (S.prefs.models || []).filter(m => !ex.includes(m));
+  return list.find(n => /flash/.test(n) && !/lite|preview|exp/.test(n)) || list.find(n => /flash/.test(n) && !/preview|exp/.test(n)) || list.find(n => /flash/.test(n)) || list[0] || (ex.includes("gemini-2.5-flash") ? "gemini-2.5-flash-lite" : "gemini-2.5-flash");
+}
+function markExhausted(m) { S.prefs.exhausted = S.prefs.exhausted || {}; S.prefs.exhausted[m] = nextReset(); save("prefs"); }
+function altModel(cur) {
+  const list = (S.prefs.models || []).filter(m => m !== cur && /flash/.test(m) && !/preview|exp|thinking/.test(m));
+  return list[0] || (S.prefs.models || []).find(m => m !== cur && /flash/.test(m)) || (cur === "gemini-2.5-flash" ? "gemini-2.5-flash-lite" : "gemini-2.5-flash");
+}
+async function gemJSON(parts, schema, video, opt) {
+  opt = opt || {};
+  const body = { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0.2 } };
+  if (video && !opt.fullRes) body.generationConfig.mediaResolution = "MEDIA_RESOLUTION_LOW";
+  let model = opt.model || pickModel(), j;
+  for (let hop = 0; ; hop++) {
+    try { j = await gemFetch("/models/" + encodeURIComponent(model) + ":generateContent", body, video ? 240000 : 180000); break; }
+    catch (e) {
+      if (!e.daily || hop >= 3) throw e;
+      markExhausted(model);
+      const next = pickModel();
+      if (!next || next === model || exhausted().includes(next)) throw e;
+      model = next;
+    }
+  }
+  const c = j.candidates && j.candidates[0];
+  if (!c) throw Object.assign(new Error("Gemini가 답을 주지 않았어요." + (j.promptFeedback && j.promptFeedback.blockReason ? " (차단 사유: " + j.promptFeedback.blockReason + ")" : "")), { fatal: true });
+  const text = ((c.content && c.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").replace(/^```(?:json)?\s*|\s*```$/g, "");
+  if (c.finishReason === "MAX_TOKENS") throw Object.assign(new Error("답이 너무 길어서 잘렸어요."), { truncated: true });
+  try { return JSON.parse(text); }
+  catch (e) { throw Object.assign(new Error("Gemini 답을 읽지 못했어요."), { truncated: /^\s*\{/.test(text) }); }
+}
+async function withRetry(fn, onWait) {
+  for (let k = 0; ; k++) {
+    try { return await fn(); }
+    catch (e) {
+      if (e.fatal || e.daily) throw e;
+      const transient = e.status === 429 || e.status >= 500 || e.status === 0;
+      if (!transient) throw e;
+      if (k >= 5) { if (e.status === 429) e.daily = true; throw e; }
+      let s = Math.min(120, e.retry || (e.status === 429 ? 60 : 10 + 10 * k));
+      while (s > 0) { onWait && onWait(s, e); await wait(1000); s--; }
+      onWait && onWait(0, e);
+    }
+  }
+}
+function nextReset() {
+  try {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+    const h = +p.find(x => x.type === "hour").value, m = +p.find(x => x.type === "minute").value;
+    return Date.now() + ((24 - h) * 60 - m + 2) * 60000;
+  } catch (e) { return Date.now() + 6 * 3600000; }
+}
+const hhmm = ms => { const d = new Date(ms); return (d.getHours() < 12 ? "오전 " : "오후 ") + ((d.getHours() + 11) % 12 + 1) + ":" + String(d.getMinutes()).padStart(2, "0"); };
+async function live(L, label, pct, fn, pctEnd) {
+  let t0 = Date.now(), waiting = false, attempt = 1;
+  step(L, label, pct);
+  const iv = setInterval(() => { if (!waiting) { const el = (Date.now() - t0) / 1000; step(L, `${label}${attempt > 1 ? ` · ${attempt}번째 시도` : ""} · ${Math.round(el)}초 경과${el > 90 ? " (평소보다 오래 걸려요. 4분이 넘으면 다시 보내요)" : ""}`, pctEnd != null ? pct + (pctEnd - pct) * Math.min(0.9, el / 50) : undefined); } }, 1000);
+  try {
+    return await withRetry(fn, (s, e) => {
+      if (s <= 0) { attempt++; t0 = Date.now(); }
+      if (s > 0) { waiting = true; const why = e.status === 429 ? "1분 사용 한도" : `오류 ${e.status || "연결"}: ${(e.raw || e.message || "").slice(0, 90)}`; step(L, `${why} · ${s}초 뒤 다시 시도해요${L.tryNote ? " (" + L.tryNote + ")" : ""}`); }
+      else { waiting = false; step(L, label + " · 다시 시도하는 중"); }
+    });
+  } finally { clearInterval(iv); }
+}
+const T = { O: "OBJECT", A: "ARRAY", S: "STRING", N: "NUMBER", I: "INTEGER" };
+const SCH_TRANS = { type: T.O, properties: {
+  speakers: { type: T.A, items: { type: T.O, properties: { id: { type: T.S }, name: { type: T.S }, gender: { type: T.S } }, required: ["id", "name"] } },
+  sentences: { type: T.A, items: { type: T.O, properties: { start: { type: T.N }, end: { type: T.N }, speaker: { type: T.S }, text: { type: T.S } }, required: ["start", "end", "text"] } }
+}, required: ["sentences"] };
+const SCH_ENRICH = { type: T.O, properties: {
+  items: { type: T.A, items: { type: T.O, properties: { i: { type: T.I }, ko: { type: T.S }, note: { type: T.S } }, required: ["i", "ko"] } },
+  expressions: { type: T.A, items: { type: T.O, properties: { en: { type: T.S }, ko: { type: T.S }, note: { type: T.S } }, required: ["en", "ko"] } },
+  glossary: { type: T.A, items: { type: T.O, properties: { word: { type: T.S }, meaning: { type: T.S } }, required: ["word", "meaning"] } }
+}, required: ["items"] };
+function transPrompt(a, b, known) {
+  return `You are a professional transcriber preparing study material for Korean learners of American English.
+Transcribe every English word spoken in this video${b ? ` between ${fmt(a)} and ${fmt(b)}` : ""} exactly as spoken. Do not paraphrase, summarize, or correct grammar. Leave out only pure filler sounds such as "um" and "uh". Do not describe music or sound effects.
+Split the transcript into natural sentences. If a sentence runs longer than about 30 words, split it at a natural pause.
+For each sentence return:
+- start: the time in seconds, measured from the beginning of the whole video (not from the start of this part), when its first word begins. Use decimals, for example 73.4.
+- end: the time in seconds when its last word ends.
+- speaker: a short id such as S1 or S2. The same person must always get the same id.${known ? ` Speakers already identified earlier in the video: ${known}. Reuse these ids.` : ""}
+- text: the sentence with normal capitalization and punctuation.
+Also return the list of speakers with id, a name if it is clearly said or shown in the video (otherwise "Speaker 1", "Speaker 2"), and gender "f", "m" or "u".
+If nobody speaks in this part, return an empty sentences array.`;
+}
+function enrichPrompt(lines, nExpr) {
+  return `Below are numbered sentences from an English video transcript. Prepare study material for a Korean learner of American English.
+1. items: for every sentence, "ko" is a natural Korean translation that fits the context. "note" is only for a sentence that is ungrammatical, very colloquial, or uses slang or a reduced form: explain it in one short Korean line, for example "구어체: gonna = going to". Otherwise use an empty string. Never change the English.
+2. expressions: up to ${nExpr} useful idioms, phrasal verbs or set phrases that appear in these sentences. "en" is the phrase as it appears, "ko" its Korean meaning, "note" one Korean sentence about nuance or usage.
+3. glossary: every content word (every noun, verb, adjective and adverb, even very common ones like "skirt" or "beautiful"), every phrasal verb, and every proper noun in these sentences. Skip only articles, pronouns, auxiliaries and basic prepositions or conjunctions (a, the, I, you, is, do, to, of, and, but). "word" is the lowercase base form (phrasal verbs as "pick up"). "meaning" is a short Korean meaning that fits this context, starting with a part-of-speech tag in parentheses: (명), (동), (형), (부), (전), (접), (감), (구) or (고유).
+Sentences:
+${lines}`;
+}
+
+/* ---------- YouTube ---------- */
+let ytP = null;
+function loadYT() {
+  if (ytP) return ytP;
+  ytP = new Promise((res, rej) => {
+    if (window.YT && window.YT.Player) return res();
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) try { prev(); } catch (e) {} res(); };
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => { ytP = null; rej(new Error("유튜브 플레이어를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.")); };
+    document.head.appendChild(s);
+    setTimeout(() => { if (!(window.YT && window.YT.Player)) { ytP = null; rej(new Error("유튜브 플레이어를 불러오는 데 시간이 너무 걸려요.")); } }, 15000);
+  });
+  return ytP;
+}
+function probeVideo(vid) {
+  return new Promise(async res => {
+    let done = false, p = null;
+    const finish = v => { if (done) return; done = true; try { p && p.destroy(); } catch (e) {} document.getElementById("probeHost").innerHTML = ""; res(v); };
+    setTimeout(() => finish({}), 12000);
+    try { await loadYT(); } catch (e) { return finish({}); }
+    const host = document.getElementById("probeHost"); host.innerHTML = '<div id="probeP"></div>';
+    p = new YT.Player("probeP", { videoId: vid, playerVars: { playsinline: 1, mute: 1 }, events: {
+      onReady: () => {
+        let n = 0;
+        const iv = setInterval(() => {
+          n++;
+          let d = 0, t = ""; try { d = p.getDuration(); t = (p.getVideoData() || {}).title || ""; } catch (e) {}
+          if (d > 0 || n > 20) { clearInterval(iv); finish({ dur: d || 0, title: t }); }
+        }, 300);
+      },
+      onError: e => finish({ err: e.data })
+    } });
+  });
+}
+const PERR = { 2: "영상 주소가 올바르지 않아요.", 5: "이 브라우저에서 재생할 수 없는 영상이에요.", 100: "영상을 찾을 수 없어요. 삭제되었거나 비공개일 수 있어요.", 101: "영상 주인이 다른 사이트에서 재생하는 걸 막아 두었어요.", 150: "영상 주인이 다른 사이트에서 재생하는 걸 막아 두었어요.", 153: "유튜브가 재생을 막았어요. 휴대폰에 저장한 파일 대신 웹 주소(GitHub 등)로 열어 주세요." };
+
+/* ---------- transcript parsing (manual paste) ---------- */
+function parseTranscript(txt) {
+  txt = String(txt || "").replace(/\r/g, "").replace(/^﻿/, "");
+  const cues = [];
+  const tsRe = /((?:\d{1,2}:)?\d{1,2}:\d{2}(?:[.,]\d{1,3})?)\s*-->\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:[.,]\d{1,3})?)/;
+  if (tsRe.test(txt)) {
+    for (const b of txt.split(/\n\s*\n/)) {
+      const lines = b.split("\n"); const k = lines.findIndex(l => tsRe.test(l)); if (k < 0) continue;
+      const m = lines[k].match(tsRe);
+      const text = lines.slice(k + 1).join(" ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      if (text) cues.push({ s: toSec(m[1].replace(",", ".")), e: toSec(m[2].replace(",", ".")), text });
+    }
+    const out = [];
+    for (const c of cues) { const p = out[out.length - 1]; if (p && (p.text === c.text || p.text.endsWith(c.text))) { p.e = Math.max(p.e, c.e); continue; } if (p && c.text.startsWith(p.text)) { c.text = c.text.slice(p.text.length).trim(); if (!c.text) continue; } out.push(c); }
+    return clean(out);
+  }
+  let cur = null;
+  for (let l of txt.split("\n")) {
+    l = l.trim(); if (!l) continue;
+    if (/^(?:챕터|chapter)\s*\d+\s*[:：.]/i.test(l)) continue; // chapter headings inside YouTube transcripts
+    const m = l.match(/^(\d{1,2}(?::\d{2}){1,2})(.*)$/);
+    let rest = m ? m[2] : "";
+    if (m) {
+      // drop the screen-reader label YouTube appends, e.g. "3:283분 28초" or "3:283 minutes, 28 seconds"
+      const ko = rest.match(/^\s*(?:\d+\s*시간\s*)?(?:\d+\s*분\s*)?(?:\d+\s*초)?/);
+      const en = rest.match(/^\s*(?:\d+\s*hours?,?\s*)?(?:\d+\s*minutes?,?\s*)?(?:\d+\s*seconds?)?/i);
+      const cut = Math.max(ko ? ko[0].length : 0, en ? en[0].length : 0);
+      if (cut > 0 && /\D/.test(rest.slice(0, cut).trim() || "x")) rest = rest.slice(cut);
+      else if (rest && !/^\s/.test(rest)) { cur && (cur.text += (cur.text ? " " : "") + l); continue; }
+    }
+    if (m) { if (cur && cur.text) cues.push(cur); cur = { s: toSec(m[1]), text: rest.trim() }; }
+    else if (cur && !cur.text && /^(?:\d+\s*(?:hours?|minutes?|seconds?|시간|분|초),?\s*)+$/i.test(l)) continue;
+    else if (cur) cur.text += (cur.text ? " " : "") + l;
+  }
+  if (cur && cur.text) cues.push(cur);
+  cues.forEach((c, i) => { c.e = i + 1 < cues.length ? cues[i + 1].s : c.s + Math.max(2, c.text.split(/\s+/).length * 0.35); });
+  return clean(cues);
+  function clean(a) { return a.map(c => ({ ...c, text: c.text.replace(/\[(?:music|applause|laughter|음악|박수)\]/gi, "").replace(/^>>\s*/, "").trim() })).filter(c => c.text && c.e > c.s - 0.01); }
+}
+function cuesToSentences(cues) {
+  const W = [];
+  cues.forEach((c, ci) => {
+    const ws = c.text.split(/\s+/).filter(Boolean), n = ws.length, d = Math.max(0.2, c.e - c.s);
+    ws.forEach((w, k) => W.push({ w, t: c.s + d * k / n, te: c.s + d * (k + 1) / n, ci, last: k === n - 1 }));
+  });
+  const punct = cues.filter(c => /[.?!]["”’)]?$/.test(c.text)).length / Math.max(1, cues.length) > 0.25;
+  const out = []; let cur = [];
+  const flush = () => { if (!cur.length) return; let text = cur.map(x => x.w).join(" "); if (!punct) text = text.charAt(0).toUpperCase() + text.slice(1); out.push({ s: cur[0].t, e: cur[cur.length - 1].te, sp: "S1", en: text }); cur = []; };
+  W.forEach((x, i) => {
+    cur.push(x);
+    const nx = W[i + 1];
+    const endP = /[.?!]["”’)]?$/.test(x.w) && !/^(mr|mrs|ms|dr|st|vs|etc|u\.s)\.$/i.test(x.w);
+    const gap = nx ? nx.t - x.te : 9;
+    if (punct ? (endP || cur.length >= 32) : ((x.last && gap > 0.7) || (x.last && cur.length >= 14) || cur.length >= 22)) flush();
+  });
+  flush();
+  out.punct = punct;
+  out.words = W.map(x => [x.w, Math.round(x.t * 100) / 100, Math.round(x.te * 100) / 100]);
+  return out;
+}
+
+/* ---------- analysis pipeline ---------- */
+let running = null; const queue = [];
+function enqueue(id) { if (!queue.includes(id) && running !== id) queue.push(id); pump(); }
+async function pump() { if (running || !queue.length) return; running = queue.shift(); try { await analyze(running); } finally { running = null; pump(); } }
+function step(L, text, pct) { L.step = text; if (pct != null) L.pct = pct; save("lessons"); refreshProgress(L); }
+async function analyze(id) {
+  const L = S.lessons[id]; if (!L) return;
+  L.status = "analyzing"; L.error = ""; L.resumeAt = 0; save("lessons"); rerender();
+  try {
+    if (L.source === "ai" && !(L.sents && L.sents.length && L.transcribed)) {
+      if (!L.dur) {
+        step(L, "영상 정보를 확인하는 중", 2);
+        const info = await probeVideo(L.vid);
+        if (info.err && PERR[info.err] && info.err !== 153) throw Object.assign(new Error(PERR[info.err]), { fatal: true });
+        L.dur = info.dur || 0; if (!L.titleSet && info.title) L.title = info.title;
+      }
+      const a0 = L.range && L.range.from || 0, b0 = (L.range && L.range.to) || L.dur || 0;
+      const CH = 240;
+      if (!L.chunks) {
+        L.chunks = []; L.raw = []; L.spk = {};
+        if (b0 > a0) for (let a = a0; a < b0 - 1; a += CH) L.chunks.push({ a, b: Math.min(b0, a + CH), done: false });
+        else L.chunks.push({ a: a0, b: a0 + CH, done: false, open: true });
+      }
+      L.chunks = L.chunks.map(c => (!c.done && !c.b) ? { a: c.a, b: c.a + CH, done: false, open: true } : c);
+      for (;;) {
+        const c = L.chunks.find(x => !x.done); if (!c) break;
+        const k = L.chunks.indexOf(c), n = L.chunks.length;
+        const label = c.open ? ` (${k + 1}번째 구간, ${fmt(c.a)}–${fmt(c.b)})` : n > 1 ? ` (${k + 1}/${n} 구간, ${fmt(c.a)}–${fmt(c.b)})` : "";
+        const p0 = c.open ? Math.min(55, 5 + 8 * k) : 5 + 60 * k / n, p1 = c.open ? Math.min(60, p0 + 8) : 5 + 60 * (k + 1) / n;
+        const known = Object.entries(L.spk).map(([id, v]) => `${id} = ${v.name}`).join(", ");
+        const part = { fileData: { fileUri: "https://www.youtube.com/watch?v=" + L.vid } };
+        if (c.b) part.videoMetadata = { startOffset: Math.floor(c.a) + "s", endOffset: Math.ceil(c.b) + "s" };
+        let res;
+        try {
+          let tries = 0; L.tryNote = "";
+          res = await live(L, "영상을 듣고 받아쓰는 중" + label, p0, () => {
+            tries++;
+            const opt = {};
+            if (tries >= 3) { opt.fullRes = true; L.tryNote = "다음엔 저화질 옵션을 빼고 시도"; }
+            if (tries >= 4) { opt.model = altModel(pickModel()); L.tryNote = "다음엔 " + opt.model + " 모델로 시도"; }
+            return gemJSON([part, { text: transPrompt(c.a, c.b, known) }], SCH_TRANS, true, opt);
+          }, p1);
+          L.tryNote = "";
+        } catch (e) {
+          if (c.open && k > 0 && e.status === 400) { c.done = true; L.chunks = L.chunks.filter(x => x.done); save("lessons"); break; }
+          if (e.truncated && c.b && c.b - c.a > 90) { const mid = Math.round((c.a + c.b) / 2); L.chunks.splice(k, 1, { a: c.a, b: mid, done: false }, { a: mid, b: c.b, done: false }); save("lessons"); continue; }
+          throw e;
+        }
+        (res.speakers || []).forEach(sp => { if (sp && sp.id && !L.spk[sp.id]) L.spk[sp.id] = { name: sp.name || sp.id, g: (sp.gender || "u").charAt(0) }; });
+        let ss = (res.sentences || []).filter(x => x && x.text && isFinite(+x.start));
+        if (c.a > 30 && ss.length && ss.every(x => +x.start < (c.b ? c.b - c.a : 1e9) + 5) && +ss[0].start < c.a - 10) ss.forEach(x => { x.start = +x.start + c.a; x.end = +x.end + c.a; });
+        ss.forEach(x => L.raw.push({ s: +x.start, e: +x.end, sp: x.speaker || "S1", en: String(x.text).trim() }));
+        c.done = true;
+        if (c.open && (ss.length || k === 0) && c.b < 4 * 3600 && !(L.range && L.range.to && c.b >= L.range.to)) L.chunks.push({ a: c.b, b: c.b + CH, done: false, open: true });
+        save("lessons");
+      }
+      L.sents = buildSents(L.raw);
+      if (!L.sents.length) throw Object.assign(new Error("영상에서 영어 대사를 찾지 못했어요."), { fatal: true });
+      if (!Object.keys(L.spk).length) L.spk = { S1: { name: "Speaker 1", g: "u" } };
+      L.sents.forEach(s => { if (!L.spk[s.sp]) L.spk[s.sp] = { name: s.sp, g: "u" }; });
+      L.transcribed = true; delete L.raw; delete L.chunks; L.enrichAt = 0; L.exprs = []; L.gloss = {};
+      save("lessons");
+    }
+    if (S.prefs.key && L.needPunct && L.words) await resegment(L);
+    if (S.prefs.key) await enrich(L);
+    L.status = "ready"; L.step = ""; L.pct = 100;
+  } catch (e) {
+    if (e.daily) { L.status = "quota"; L.resumeAt = nextReset(); L.error = (e.message || "") + (e.raw ? "\n[Google] " + e.raw : ""); }
+    else { L.status = "error"; L.error = (e.message || String(e)) + (e.raw && !(e.message || "").includes(e.raw) ? "\n[Google] " + e.raw : ""); }
+  }
+  save("lessons"); rerender();
+}
+function buildSents(raw) {
+  const a = raw.slice().sort((x, y) => x.s - y.s);
+  const out = [];
+  for (const x of a) {
+    const p = out[out.length - 1];
+    if (p && Math.abs(p.s - x.s) < 3 && (p.en === x.en || p.en.includes(x.en) || x.en.includes(p.en))) { if (x.en.length > p.en.length) p.en = x.en; continue; }
+    out.push({ s: Math.max(0, x.s), e: x.e, sp: x.sp, en: x.en, ko: "", note: "" });
+  }
+  out.forEach((x, i) => {
+    const nx = out[i + 1];
+    if (!(x.e > x.s)) x.e = nx ? nx.s : x.s + Math.max(1.5, x.en.split(/\s+/).length * 0.4);
+    if (nx && x.e > nx.s + 0.6) x.e = nx.s + 0.3;
+    x.s = Math.round(x.s * 10) / 10; x.e = Math.round(x.e * 10) / 10;
+  });
+  return out;
+}
+async function resegment(L) {
+  const W = L.words, B = 1500, out = [];
+  for (let a = 0; a < W.length; a += B) {
+    // extend batch to a likely boundary (next 30 words max) to avoid cutting a sentence badly
+    let b = Math.min(W.length, a + B);
+    const chunk = W.slice(a, b).map(x => x[0]);
+    const res = await live(L, `자막에 문장 부호를 넣고 문장으로 나누는 중 (${b}/${W.length}단어)`, 60 + 6 * a / W.length, () => gemJSON([{ text: `Here is an English auto-generated caption without punctuation. Add punctuation and capitalization and split it into natural sentences (split very long run-on sentences at natural pauses, about 30 words maximum).
+Do not add, remove, reorder or change any word. Every word must appear exactly once, in the same order. You may only change capitalization and attach punctuation to words.
+Text:
+${chunk.join(" ")}` }], { type: T.O, properties: { sentences: { type: T.A, items: { type: T.S } } }, required: ["sentences"] }, false));
+    const sents = (res.sentences || []).map(s => String(s).trim()).filter(Boolean);
+    const counts = sents.map(s => s.split(/\s+/).length);
+    if (counts.reduce((x, y) => x + y, 0) !== chunk.length) { L.needPunct = false; L.words = null; save("lessons"); return; }
+    let k = a;
+    sents.forEach((s, j) => { const n = counts[j]; const ws = W.slice(k, k + n); out.push({ s: ws[0][1], e: ws[n - 1][2], sp: "S1", en: s, ko: "", note: "", id: uid() }); k += n; });
+  }
+  out.forEach(x => { x.s = Math.round(x.s * 10) / 10; x.e = Math.round(x.e * 10) / 10; });
+  L.sents = out; L.needPunct = false; L.words = null; L.enrichAt = 0; save("lessons");
+}
+async function enrich(L) {
+  const B = 120, n = L.sents.length;
+  L.exprs = L.exprs || []; L.gloss = L.gloss || {}; L.enrichAt = L.enrichAt || 0;
+  while (L.enrichAt < n) {
+    const a = L.enrichAt, b = Math.min(n, a + B);
+    const lines = L.sents.slice(a, b).map((s, k) => `${a + k}. ${s.en}`).join("\n");
+    const nExpr = Math.max(3, Math.round(18 * (b - a) / n));
+    const res = await live(L, `번역하고 핵심 표현·단어 뜻을 정리하는 중 (${b}/${n}문장)`, 66 + 33 * a / n, (() => { let n = 0; return () => { n++; return gemJSON([{ text: enrichPrompt(lines, nExpr) }], SCH_ENRICH, false, n >= 3 ? { model: altModel(pickModel()) } : {}); }; })());
+    (res.items || []).forEach(it => { const s = L.sents[it.i]; if (s && it.i >= a && it.i < b) { s.ko = it.ko || ""; s.note = it.note || ""; } });
+    const have = new Set(L.exprs.map(e => e[0].toLowerCase()));
+    (res.expressions || []).forEach(e => { if (e.en && !have.has(e.en.toLowerCase())) { have.add(e.en.toLowerCase()); L.exprs.push([e.en, e.ko || "", e.note || ""]); } });
+    (res.glossary || []).forEach(g => { if (g.word && g.meaning) L.gloss[norm(g.word.trim())] = g.meaning.trim(); });
+    L.enrichAt = b; save("lessons");
+  }
+  L.enriched = true;
+}
+async function aiLookup(word, sentence) {
+  const body = { contents: [{ role: "user", parts: [{ text: `영어 단어 "${word}"가 다음 문장에서 쓰인 뜻을 한국어로 짧게 알려줘. 형식: (품사) 뜻. 품사는 명, 동, 형, 부, 전, 접, 감, 구, 고유 중 하나. 한 줄만, 다른 설명 없이.\n문장: ${sentence}` }] }], generationConfig: { temperature: 0.2 } };
+  let model = pickModel(), j;
+  for (let hop = 0; ; hop++) {
+    try { j = await gemFetch("/models/" + encodeURIComponent(model) + ":generateContent", body, 60000); break; }
+    catch (e) {
+      if (e.daily && hop < 3) { markExhausted(model); const nx = pickModel(); if (nx && nx !== model && !exhausted().includes(nx)) { model = nx; continue; } }
+      if (e.daily) throw new Error("오늘 Gemini 무료 한도를 다 써서 지금은 뜻을 찾을 수 없어요. 네이버 사전을 이용해 주세요.");
+      if (e.status === 429) throw new Error("잠시 요청이 많아요. 몇 초 뒤 다시 눌러 주세요.");
+      throw e;
+    }
+  }
+  const c = j.candidates && j.candidates[0];
+  return ((c && c.content && c.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").trim().split("\n")[0];
+}
+
+/* ---------- routing & state ---------- */
+const app = document.getElementById("app");
+let route = { view: "home" };
+const ui = { role: null, veil: true, revealKo: {}, openWord: null, wordFilter: "all", expOpen: false, addTab: "ai" };
+function parseHash() {
+  const h = location.hash.replace(/^#\/?/, "");
+  let m = h.match(/^v\/([\w-]+)(?:@([\d.]+))?$/);
+  if (m && S.lessons[m[1]]) return { view: "lesson", id: m[1], at: m[2] != null ? +m[2] : null };
+  if (h === "words") return { view: "words" };
+  if (h === "saved") return { view: "saved" };
+  return { view: "home" };
+}
+function go() {
+  stopEngine(); destroyPlayer(); quiz = null;
+  const prev = route; route = parseHash();
+  if (route.view === "lesson" && (prev.view !== "lesson" || prev.id !== route.id)) { ui.role = null; ui.revealKo = {}; ui.expOpen = false; cur = -1; }
+  rerender(); window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", go);
+function ensureIds(L) { let ch = false; (L.sents || []).forEach(s => { if (!s.id) { s.id = uid(); ch = true; } }); if (ch) save("lessons"); }
+const sidOf = (L, i) => L.id + ":" + L.sents[i].id;
+const curL = () => route.view === "lesson" ? S.lessons[route.id] : null;
+const spkKeys = L => Object.keys(L.spk || {});
+const spkColor = (L, k) => "var(--s" + Math.max(0, spkKeys(L).indexOf(k)) % 4 + ")";
+const multiSpk = L => new Set((L.sents || []).map(s => s.sp)).size > 1;
+
+/* ---------- rendering ---------- */
+function rerender() {
+  if (quiz) return renderQuiz();
+  if (route.view === "lesson") return renderLesson();
+  if (route.view === "words") return renderWords();
+  if (route.view === "saved") return renderSaved();
+  renderHome();
+}
+function navHtml(active) {
+  const b = (h, ic, label, v) => `<button data-go="${h}" ${active === v ? 'aria-current="page"' : ""}>${ic}<span>${label}</span></button>`;
+  return `<nav class="nav"><div class="wrap">${b("", I.video, "영상", "home")}${b("words", I.book, "단어집", "words")}${b("saved", I.quote, "저장 문장", "saved")}</div></nav>`;
+}
+function statusHtml(L) {
+  if (L.status === "analyzing" || (running !== L.id && queue.includes(L.id))) return `<span class="st run"><span class="spin"></span>${running === L.id ? "분석 중" : "대기 중"}</span>`;
+  if (L.status === "error") return `<span class="st err">분석 실패</span>`;
+  return `<span class="tag">${(L.sents || []).length}문장</span>${L.dur ? `<span class="tag">${fmt(L.dur)}</span>` : ""}${L.exprs && L.exprs.length ? `<span class="tag">표현 ${L.exprs.length}</span>` : ""}`;
+}
+function renderHome() {
+  const list = Object.values(S.lessons).sort((a, b) => b.created - a.created);
+  const file = location.protocol === "file:";
+  app.innerHTML = `<div class="page"><div class="wrap">
+    <header class="home-head" style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h1 class="brand">쉐도잉 노트</h1>
+      <p>유튜브 영상으로 원어민처럼 듣고 따라 말해요.</p><p class="small-note" id="homeCloud" style="margin-top:4px">${esc(cloudBadge())}</p></div>
+      <button class="iconbtn" data-act="settings" aria-label="설정" style="margin-top:4px">${I.gear}</button></header>
+    ${file ? `<div class="notice warn"><b>웹 주소로 열어 주세요.</b><br>휴대폰에 저장한 파일로 열면 유튜브가 영상 재생을 막을 수 있어요. GitHub Pages 같은 웹 주소로 열면 정상적으로 재생돼요.</div>` : ""}
+    ${!S.prefs.key ? `<div class="notice"><b>처음이라면 Gemini API 키를 먼저 넣어 주세요.</b><br>링크만으로 자동 분석하려면 필요해요. 오른쪽 위 톱니바퀴에서 입력할 수 있어요. 키가 없어도 자막을 직접 붙여 넣어 만들 수 있어요.</div>` : ""}
+    <div class="home-actions"><button class="btn" data-act="add">${I.plus.replace("<svg", '<svg style="width:20px;height:20px;vertical-align:-4px;margin-right:6px"')}영상 추가</button></div>
+    <div class="cat">내 영상 ${list.length}개</div>
+    ${list.length ? list.map(L => `<div class="vcard" role="button" tabindex="0" data-go="v/${L.id}">
+        <img src="https://i.ytimg.com/vi/${esc(L.vid)}/mqdefault.jpg" alt="" loading="lazy">
+        <div><h3>${esc(L.title || "YouTube 영상")}</h3><div class="meta" id="st-${L.id}">${statusHtml(L)}</div></div>
+        <button class="iconbtn menu" data-act="lessonMenu" data-id="${L.id}" aria-label="영상 메뉴">${I.more}</button>
+      </div>`).join("") : `<div class="empty"><b>아직 추가한 영상이 없어요</b>‘영상 추가’를 눌러 유튜브 링크를 넣어 보세요.</div>`}
+  </div></div>${navHtml("home")}`;
+}
+function refreshProgress(L) {
+  const st = document.getElementById("st-" + L.id); if (st) st.innerHTML = statusHtml(L);
+  const pc = document.getElementById("prog"); if (pc && route.view === "lesson" && route.id === L.id) {
+    pc.querySelector(".pstep").textContent = L.step || "준비 중";
+    pc.querySelector(".bar i").style.width = (L.pct || 2) + "%";
+  }
+}
+function sentHtml(L, i) {
+  const s = L.sents[i], multi = multiSpk(L);
+  const prev = L.sents[i - 1];
+  const sid = sidOf(L, i), on = !!S.sentences[sid];
+  const mine = ui.role && ui.role === s.sp;
+  const koShown = S.prefs.showKo || ui.revealKo[i];
+  const sp = (L.spk || {})[s.sp];
+  return `<div class="sr${mine ? " mine" : ""}${cur === i ? " now" : ""}" id="sr${i}" style="--sc:${multi ? spkColor(L, s.sp) : "var(--line)"}">
+    <div class="row">${multi && (!prev || prev.sp !== s.sp) ? `<span class="who">${esc(sp ? sp.name : s.sp)}${mine ? " (나)" : ""}&nbsp;</span>` : ""}
+      <span class="tm">${fmt(s.s)}</span>
+      <button class="small" data-act="playSent" data-i="${i}" aria-label="이 문장 재생">${I.play}</button>
+      <button class="small${on ? " on" : ""}" data-act="saveSent" data-i="${i}" aria-label="문장 저장">${on ? I.starOn : I.star}</button>
+      <button class="small" data-act="editSent" data-i="${i}" aria-label="문장 편집">${I.more}</button></div>
+    <div class="en-text${mine && ui.veil ? " veil" : ""}">${wordsHtml(s.en, i, L)}</div>
+    ${s.ko ? (koShown ? `<div class="ko">${esc(s.ko)}</div>` : `<button class="ko-peek" data-act="peekKo" data-i="${i}">해석 보기</button>`) : ""}
+    ${s.note && koShown ? `<div class="gnote">${esc(s.note)}</div>` : ""}
+  </div>`;
+}
+function renderLesson() {
+  const L = curL(); ensureIds(L);
+  const busy = L.status === "analyzing" || queue.includes(L.id);
+  const ready = L.sents && L.sents.length && !busy && L.status !== "error" && L.status !== "quota";
+  const hasSents = L.sents && L.sents.length;
+  const quotaLine = "";
+  app.innerHTML = `
+  <header class="top" id="top"><div class="wrap lw">
+    <button class="iconbtn" data-go="" aria-label="목록으로">${I.back}</button>
+    <h1>${esc(L.title || "YouTube 영상")}<small>${L.dur ? fmt(L.dur) : ""}${hasSents ? " · " + L.sents.length + "문장" : ""}</small></h1>
+    <button class="iconbtn" data-act="lessonMenu" data-id="${L.id}" aria-label="영상 메뉴">${I.more}</button>
+  </div></header>
+  <main class="lesson-wrap"><div class="lcol">
+    <div class="vwrap${S.prefs.mini ? " mini" : ""}" id="vwrap"><div class="vbox"><div id="ytbox"></div></div>
+      <div class="vtools"><span id="vstate">${quotaLine}</span><button data-act="toggleMini" class="mini-toggle">${S.prefs.mini ? "영상 크게" : "영상 작게"}</button></div></div>
+    ${busy ? `<div class="progress-card" id="prog"><div class="ptitle"><span class="spin"></span>Gemini가 영상을 분석하고 있어요</div><div class="pstep">${esc(L.step || "준비 중")}</div><div class="bar"><i style="width:${L.pct || 2}%"></i></div><div class="small-note">4분 단위로 나눠서 분석해요. 구간 하나에 보통 30초~1분 걸려요. 다른 화면으로 가도 계속 진행돼요. 이 앱을 닫으면 멈추고, 다시 열면 이어서 할 수 있어요.</div></div>` : ""}
+    ${L.status === "quota" && !hasSents ? `<div class="progress-card"><div class="ptitle">오늘 Gemini 무료 한도를 다 썼어요</div><div class="pstep">지금까지 분석한 부분은 저장돼 있어요. 한도가 초기화되는 <b>${hhmm(L.resumeAt)}</b> 이후 앱이 열려 있으면 자동으로 이어서 분석해요. 앱이 닫혀 있었다면 다음에 열 때 이어서 해요.</div><div class="err-txt" style="color:var(--muted)">${esc(L.error)}</div>
+      <div class="toolbar"><button class="btn ghost" data-act="retry" data-id="${L.id}">지금 다시 시도</button></div></div>` : ""}
+    ${L.status === "error" ? `<div class="progress-card"><div class="ptitle" style="color:var(--bad)">분석을 마치지 못했어요</div><div class="err-txt">${esc(L.error)}</div>
+      <div class="toolbar"><button class="btn" data-act="retry" data-id="${L.id}">이어서 다시 시도</button>${hasSents ? "" : `<button class="btn ghost" data-act="pasteFor" data-id="${L.id}">자막 붙여 넣기로 만들기</button>`}</div></div>` : ""}
+    ${hasSents && !L.enriched && !busy && L.status !== "error" && L.status !== "quota" ? `<div class="notice">한글 해석과 핵심 표현이 아직 없어요.${S.prefs.key ? ` <button class="mini" data-act="retry" data-id="${L.id}" style="margin-top:8px">Gemini로 번역·정리하기</button>` : " 설정에서 Gemini API 키를 넣으면 자동으로 만들 수 있어요."}</div>` : ""}
+    ${L.exprs && L.exprs.length ? `<section class="panel exp-panel ${ui.expOpen || wideNow() ? "open" : ""}" id="expPanel">
+      <button data-act="toggleExp" aria-expanded="${ui.expOpen}">핵심 표현 ${L.exprs.length}개 ${I.chev}</button>
+      <div class="exp-list">${L.exprs.map((e, i) => { const sid = L.id + ":x" + i, on = !!S.sentences[sid];
+        return `<div class="exp"><b>${esc(pretty(e[0]))}</b><div class="acts"><button class="iconbtn" data-act="playExp" data-i="${i}" aria-label="영상에서 듣기">${I.play}</button><button class="iconbtn" data-act="saveExp" data-i="${i}" aria-label="표현 저장" style="color:${on ? "var(--s3)" : "var(--muted)"}">${on ? I.starOn : I.star}</button></div><div class="ko">${esc(e[1])}</div><div class="note">${esc(e[2])}</div></div>`; }).join("")}</div></section>` : ""}
+    </div><div class="rcol">
+    <div class="slist" id="slist">${hasSents ? L.sents.map((_, i) => sentHtml(L, i)).join("") : ""}</div>
+  </div></main>
+  ${hasSents ? `<div class="player" id="pbar"><div class="pbar-shadow"><i id="shbar"></i></div><div class="shadow-tip">따라 말해 보세요</div><div class="wrap lw">
+    <button class="pbtn" data-act="prev" aria-label="이전 문장">${I.prev}</button>
+    <button class="pbtn main" data-act="playAll" id="playBtn" aria-label="재생">${I.play}</button>
+    <button class="pbtn" data-act="next" aria-label="다음 문장">${I.next}</button>
+    <span class="spacer"></span>
+    <button class="chip sm${S.prefs.repeat ? " on" : ""}" data-act="toggleRepeat" aria-pressed="${S.prefs.repeat}" aria-label="한 문장 반복">${I.repeat.replace("<svg", '<svg style="width:16px;height:16px;vertical-align:-3px"')}</button>
+    <button class="chip sm" data-act="rateSheet" id="rateChip">${S.prefs.rate}×</button>
+    <button class="chip sm${ui.role || S.prefs.shadow ? " on" : ""}" data-act="practiceSheet">연습</button>
+    <button class="chip sm${S.prefs.showKo ? " on" : ""}" data-act="toggleKo" aria-pressed="${S.prefs.showKo}">해석</button>
+  </div></div>` : ""}`;
+  mountPlayer(L.vid);
+  if (ready && route.at != null) { const i = nearestIdx(L, route.at); setCur(i, true); }
+}
+const wideMQ = matchMedia("(min-width: 900px)");
+const wideNow = () => wideMQ.matches;
+try { wideMQ.addEventListener("change", () => { if (route.view === "lesson") { const keep = cur; rerenderList(); const p = document.getElementById("expPanel"); if (p) p.classList.toggle("open", ui.expOpen || wideNow()); cur = keep; } }); } catch (e) {}
+function nearestIdx(L, t) { let best = 0, d = 1e9; L.sents.forEach((s, i) => { const x = Math.abs(s.s - t); if (x < d) { d = x; best = i; } }); return best; }
+
+/* ---------- player engine ---------- */
+const P = { yt: null, ready: false, iv: null, mode: null, idx: -1, start: 0, end: 0, endHandled: -1, shadowUntil: 0, pending: null };
+let cur = -1;
+function mountPlayer(vid) {
+  if (P.yt && P.vid === vid && document.getElementById("ytbox") && document.getElementById("ytbox").tagName === "IFRAME") return;
+  destroyPlayer(); P.vid = vid;
+  loadYT().then(() => {
+    if (!document.getElementById("ytbox")) return;
+    P.yt = new YT.Player("ytbox", { videoId: vid, host: "https://www.youtube.com", playerVars: Object.assign({ playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, cc_load_policy: 0 }, location.protocol.startsWith("http") ? { origin: location.origin } : {}), events: {
+      onReady: () => { P.ready = true; try { P.yt.setPlaybackRate(S.prefs.rate); } catch (e) {} if (P.pending) { const f = P.pending; P.pending = null; f(); } },
+      onStateChange: onState,
+      onError: e => { const box = document.querySelector(".vbox"); if (box) box.innerHTML = `<div class="perr">${esc(PERR[e.data] || "영상을 재생할 수 없어요 (" + e.data + ").")}</div>`; P.ready = false; }
+    } });
+  }).catch(e => { const box = document.querySelector(".vbox"); if (box) box.innerHTML = `<div class="perr">${esc(e.message)}</div>`; });
+}
+function destroyPlayer() { try { P.yt && P.yt.destroy(); } catch (e) {} P.yt = null; P.ready = false; P.vid = null; P.pending = null; }
+function whenReady(f) { if (P.ready && P.yt) f(); else P.pending = f; }
+function onState(e) {
+  const playing = e.data === 1;
+  setPlayBtn(playing || !!P.shadowUntil);
+  if (playing && !P.mode) { P.mode = "cont"; P.idx = -1; P.endHandled = -1; startTick(); }
+  if (e.data === 0) { stopEngine(); }
+}
+function startTick() { clearInterval(P.iv); P.iv = setInterval(tick, 80); }
+function stopEngine() {
+  clearInterval(P.iv); P.iv = null; P.mode = null; P.shadowUntil = 0; shadowUI(false);
+  try { P.yt && P.ready && ui.role && P.yt.unMute(); } catch (e) {}
+  setPlayBtn(false);
+}
+function setPlayBtn(on) { const b = document.getElementById("playBtn"); if (b) { b.innerHTML = on ? I.pause : I.play; b.setAttribute("aria-label", on ? "일시정지" : "재생"); } }
+function idxAt(L, t) { let i = -1; for (let k = 0; k < L.sents.length; k++) { if (L.sents[k].s <= t + 0.05) i = k; else break; } return i; }
+function shadowUI(on, ms) {
+  const p = document.getElementById("pbar"); if (!p) return;
+  p.classList.toggle("shadowing", !!on);
+  const b = document.getElementById("shbar"); if (!b) return;
+  b.style.transition = "none"; b.style.width = "0"; b.offsetWidth;
+  if (on) { b.style.transition = `width ${ms}ms linear`; b.style.width = "100%"; }
+}
+function tick() {
+  const L = curL(); if (!L || !P.yt || !P.ready) return;
+  let t = 0, st = -1; try { t = P.yt.getCurrentTime(); st = P.yt.getPlayerState(); } catch (e) { return; }
+  if (P.mode === "single") {
+    if (st === 1 && t >= P.end) {
+      if (S.prefs.repeat) P.yt.seekTo(P.start, true);
+      else { P.yt.pauseVideo(); clearInterval(P.iv); P.iv = null; P.mode = null; setPlayBtn(false); }
+    }
+    return;
+  }
+  if (P.mode !== "cont") return;
+  if (P.shadowUntil) {
+    if (Date.now() >= P.shadowUntil) {
+      P.shadowUntil = 0; shadowUI(false);
+      const n = L.sents[P.idx + 1];
+      if (n) { P.yt.seekTo(Math.max(0, n.s - 0.15), true); P.yt.playVideo(); } else stopEngine();
+    }
+    return;
+  }
+  if (st !== 1) return;
+  const i = idxAt(L, t);
+  if (i !== P.idx) {
+    P.idx = i; P.endHandled = -1;
+    if (i >= 0) { setCur(i, true); applyRole(L.sents[i]); }
+  }
+  const s = L.sents[P.idx];
+  if (s && t >= s.e && P.endHandled !== P.idx) {
+    if (S.prefs.repeat) { P.yt.seekTo(Math.max(0, s.s - 0.15), true); return; }
+    P.endHandled = P.idx;
+    if (S.prefs.shadow && !(ui.role && s.sp === ui.role)) {
+      P.yt.pauseVideo();
+      const ms = Math.max(1200, (s.e - s.s) * 1000 / S.prefs.rate * S.prefs.pause + 500);
+      P.shadowUntil = Date.now() + ms; shadowUI(true, ms); setPlayBtn(true);
+    }
+    if (P.idx === L.sents.length - 1 && !S.prefs.shadow) { P.yt.pauseVideo(); stopEngine(); }
+  }
+}
+function applyRole(s) { if (!P.yt) return; try { if (ui.role && s.sp === ui.role) P.yt.mute(); else P.yt.unMute(); } catch (e) {} }
+function setCur(i, scroll) {
+  document.querySelectorAll(".sr.now").forEach(x => x.classList.remove("now"));
+  cur = i;
+  const el = document.getElementById("sr" + i);
+  if (el) {
+    el.classList.add("now");
+    if (scroll) {
+      const top = (document.getElementById(wideNow() ? "top" : "vwrap") || { getBoundingClientRect: () => ({ bottom: 80 }) }).getBoundingClientRect().bottom;
+      const r = el.getBoundingClientRect();
+      if (r.top < top + 4 || r.bottom > innerHeight - 110) window.scrollBy({ top: r.top - top - 40, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  }
+}
+function playSingle(i) {
+  const L = curL(); const s = L.sents[i]; if (!s) return;
+  stopEngine(); setCur(i, true);
+  whenReady(() => {
+    P.mode = "single"; P.start = Math.max(0, s.s - 0.15); P.end = s.e + 0.2; P.idx = i;
+    applyRole({ sp: "_none" });
+    P.yt.seekTo(P.start, true); P.yt.playVideo(); startTick();
+  });
+}
+function playFrom(i) {
+  const L = curL(); const s = L.sents[Math.max(0, i)]; if (!s) return;
+  stopEngine(); setCur(Math.max(0, i), true);
+  whenReady(() => {
+    P.mode = "cont"; P.idx = -1; P.endHandled = -1;
+    P.yt.seekTo(Math.max(0, s.s - 0.15), true); P.yt.playVideo(); startTick();
+  });
+}
+function playRange(a, b) {
+  stopEngine();
+  whenReady(() => { P.mode = "single"; P.start = Math.max(0, a); P.end = b; P.yt.seekTo(P.start, true); P.yt.playVideo(); startTick(); });
+}
+
+/* ---------- words & saved ---------- */
+function renderWords() {
+  const list = Object.values(S.words).sort((a, b) => b.t - a.t).filter(w => ui.wordFilter === "all" || !w.known);
+  const n = Object.keys(S.words).length;
+  app.innerHTML = `<div class="page"><header class="top" id="top"><div class="wrap"><h1>단어집</h1></div></header>
+  <div class="wrap">
+    ${n ? `<div class="toolbar"><button class="btn" data-act="startCards">카드로 외우기</button><button class="btn ghost" data-act="startMcq" ${n < 2 ? "disabled" : ""}>객관식 퀴즈</button></div>
+    <div class="seg" role="group" aria-label="보기 필터"><button data-act="wf" data-v="all" aria-pressed="${ui.wordFilter === "all"}">전체 ${n}</button><button data-act="wf" data-v="todo" aria-pressed="${ui.wordFilter === "todo"}">안 외운 단어 ${Object.values(S.words).filter(w => !w.known).length}</button></div>` : ""}
+    ${list.length ? list.map(w => `<div class="item${ui.openWord === w.key ? " open" : ""}">
+      <button class="head" data-act="openWord" data-k="${esc(w.key)}" aria-expanded="${ui.openWord === w.key}"><span class="word">${esc(w.key)}</span>${w.known ? '<span class="known">외움</span>' : ""}</button>
+      <div class="body"><div class="mean">${esc(w.m)}</div>
+        ${w.ex ? `<div class="ex">${esc(pretty(w.ex))}</div><div class="src">${esc(w.exKo || "")}${w.src ? " (" + esc(w.src) + ")" : ""}</div>` : ""}
+        <div class="acts"><button class="mini" data-act="sayWord" data-k="${esc(w.key)}">${I.spk}발음</button>
+        ${w.lid && S.lessons[w.lid] ? `<button class="mini" data-go="v/${esc(w.lid)}@${w.at || 0}">${I.video}영상에서 보기</button>` : ""}
+        <button class="mini" data-act="toggleKnown" data-k="${esc(w.key)}">${w.known ? "외움 취소" : "외웠어요"}</button>
+        <button class="mini danger" data-act="delWord" data-k="${esc(w.key)}">${I.trash}삭제</button></div></div></div>`).join("")
+      : `<div class="empty"><b>${n ? "모든 단어를 외웠어요" : "저장한 단어가 없어요"}</b>${n ? "전체 탭에서 다시 복습할 수 있어요." : "영상 문장에서 모르는 단어를 누르고 ‘단어 저장’을 선택하세요."}</div>`}
+  </div></div>${navHtml("words")}`;
+}
+function renderSaved() {
+  const list = Object.entries(S.sentences).sort((a, b) => b[1].t - a[1].t);
+  app.innerHTML = `<div class="page"><header class="top" id="top"><div class="wrap"><h1>저장 문장</h1></div></header>
+  <div class="wrap" style="padding-top:12px">
+    ${list.length ? list.map(([id, s]) => `<div class="item sent">
+      <div class="en-text">${esc(pretty(s.en))}</div>${s.ko ? `<div class="ko" style="margin-top:4px">${esc(s.ko)}</div>` : ""}
+      ${s.note ? `<div class="src" style="margin-top:4px">${esc(s.note)}</div>` : ""}
+      <div class="src" style="margin-top:6px">${esc(s.src || "")}</div>
+      <div class="acts" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      ${s.lid && S.lessons[s.lid] ? `<button class="mini" data-go="v/${esc(s.lid)}@${s.at || 0}">${I.video}영상에서 보기</button>` : `<button class="mini" data-act="sayText" data-t="${esc(s.en)}">${I.spk}읽어 주기</button>`}
+      <button class="mini danger" data-act="delSent" data-id="${esc(id)}">${I.trash}삭제</button></div></div>`).join("")
+    : `<div class="empty"><b>저장한 문장이 없어요</b>영상 문장 옆 별표를 누르면 여기에 모여요.</div>`}
+  </div></div>${navHtml("saved")}`;
+}
+
+/* ---------- quiz ---------- */
+let quiz = null;
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startCards() { let d = Object.values(S.words).filter(w => !w.known); if (!d.length) d = Object.values(S.words); quiz = { type: "cards", deck: shuffle(d), i: 0, flip: false, known: 0 }; renderQuiz(); }
+function startMcq() {
+  const words = shuffle(Object.values(S.words)).slice(0, 10);
+  const pool = Object.values(DICT).concat(...Object.values(S.lessons).map(L => Object.values(L.gloss || {})));
+  quiz = { type: "mcq", qs: words.map(w => {
+    const wrong = shuffle(Object.values(S.words).filter(x => x.key !== w.key).map(x => x.m).concat(shuffle(pool).slice(0, 12)).filter(m => m !== w.m));
+    return { w, choices: shuffle([w.m, ...[...new Set(wrong)].slice(0, 3)]) };
+  }), i: 0, score: 0, picked: null };
+  renderQuiz();
+}
+const shortMean = m => String(m).split(" · ")[0];
+function renderQuiz() {
+  const q = quiz; let body = "";
+  if (q.type === "cards") {
+    if (q.i >= q.deck.length) body = `<div class="score"><div class="n">${q.known}/${q.deck.length}</div><p>이번에 외운 단어</p><div class="qrow" style="margin-top:20px"><button class="btn ghost" data-act="quitQuiz">단어집으로</button><button class="btn" data-act="startCards">다시 하기</button></div></div>`;
+    else { const w = q.deck[q.i];
+      body = `<div class="qprog">${q.i + 1} / ${q.deck.length}</div>
+      <div class="card${q.flip ? " flip" : ""}" id="card"><div class="card-in" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">
+        <div class="face"><div class="big-word">${esc(w.key)}</div><span class="hint">눌러서 뜻 보기</span></div>
+        <div class="face back"><div class="meaning">${esc(w.m)}</div>${w.ex ? `<div class="ex">${esc(pretty(w.ex))}</div>` : ""}</div></div></div>
+      <div class="qrow"><button class="btn ghost" data-act="sayWord" data-k="${esc(w.key)}" style="flex:0 0 56px" aria-label="발음 듣기">${I.spk.replace("<svg", '<svg style="width:20px;height:20px"')}</button>
+      <button class="btn ghost" data-act="cardNext" data-v="0">다시 볼래요</button><button class="btn" data-act="cardNext" data-v="1">외웠어요</button></div>`; }
+  } else {
+    if (q.i >= q.qs.length) body = `<div class="score"><div class="n">${q.score}/${q.qs.length}</div><p>${q.score === q.qs.length ? "전부 맞혔어요!" : "틀린 단어는 카드로 한 번 더 복습해 보세요."}</p><div class="qrow" style="margin-top:20px"><button class="btn ghost" data-act="quitQuiz">단어집으로</button><button class="btn" data-act="startMcq">다시 하기</button></div></div>`;
+    else { const it = q.qs[q.i];
+      body = `<div class="qprog">${q.i + 1} / ${q.qs.length}, 맞힌 개수 ${q.score}</div><div class="qword">${esc(it.w.key)}</div>
+      <div style="text-align:center"><button class="mini" data-act="sayWord" data-k="${esc(it.w.key)}">${I.spk}발음</button></div>
+      <div class="choices">${it.choices.map((c, ci) => { let cls = ""; if (q.picked !== null) { if (c === it.w.m) cls = " right"; else if (ci === q.picked) cls = " wrong"; }
+        return `<button class="choice${cls}" data-act="pick" data-i="${ci}" ${q.picked !== null ? "disabled" : ""}>${esc(shortMean(c))}</button>`; }).join("")}</div>
+      ${q.picked !== null ? `<div class="qrow" style="margin-top:16px"><button class="btn" data-act="mcqNext">${q.i + 1 < q.qs.length ? "다음 문제" : "결과 보기"}</button></div>` : ""}`; }
+  }
+  app.innerHTML = `<div class="page"><header class="top"><div class="wrap"><button class="iconbtn" data-act="quitQuiz" aria-label="퀴즈 끝내기">${I.back}</button><h1>${q.type === "cards" ? "카드로 외우기" : "객관식 퀴즈"}</h1></div></header><div class="wrap quiz">${body}</div></div>`;
+}
+
+/* ---------- sheets ---------- */
+const sheet = document.getElementById("sheet"), scrim = document.getElementById("scrim"), sheetBody = document.getElementById("sheetBody");
+let sheetCtx = null, lastFocus = null;
+function openSheet(html, ctx) {
+  sheetCtx = ctx || null; lastFocus = document.activeElement;
+  sheetBody.innerHTML = html; sheet.classList.add("show"); scrim.classList.add("show");
+}
+function closeSheet() {
+  sheet.classList.remove("show"); scrim.classList.remove("show"); sheet.dataset.kind = "";
+  document.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel"));
+  sheetCtx = null; if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+}
+scrim.addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sheet.classList.contains("show")) closeSheet(); });
+
+function addSheet(prefillId) {
+  const pre = prefillId ? S.lessons[prefillId] : null;
+  const tab = pre ? "paste" : ui.addTab;
+  openSheet(`<h2>영상 추가</h2>
+    <div class="field"><label for="aUrl">유튜브 링크</label><input type="url" id="aUrl" placeholder="https://www.youtube.com/watch?v=..." value="${pre ? esc("https://youtu.be/" + pre.vid) : ""}" ${pre ? "readonly" : ""} inputmode="url" autocomplete="off"></div>
+    <div class="tabs2" role="group"><button data-act="addTab" data-v="ai" aria-pressed="${tab === "ai"}" ${pre ? "disabled" : ""}>Gemini 자동 분석</button><button data-act="addTab" data-v="paste" aria-pressed="${tab === "paste"}">자막 붙여 넣기</button></div>
+    <div id="tabAi" class="${tab === "ai" ? "" : "hidden"}">
+      <div class="field"><label>분석할 구간 (선택)</label><div class="range"><input type="text" id="aFrom" placeholder="시작 예: 0:00" inputmode="numeric"><input type="text" id="aTo" placeholder="끝 예: 12:30" inputmode="numeric"></div>
+      <div class="small-note">비워 두면 영상 전체를 분석해요. 긴 영상은 원하는 부분만 고르면 빠르고 무료 한도도 아낄 수 있어요.</div></div>
+      ${S.prefs.key ? "" : `<div class="err-txt">먼저 설정에서 Gemini API 키를 넣어 주세요.</div>`}
+    </div>
+    <div id="tabPaste" class="${tab === "paste" ? "" : "hidden"}">
+      <div class="field"><label for="aTxt">자막 내용</label><textarea id="aTxt" placeholder="0:01&#10;Hey, how's it going?&#10;0:03&#10;Pretty good, thanks.&#10;&#10;(유튜브 ‘스크립트 표시’ 내용이나 .srt / .vtt 자막)"></textarea>
+      <div class="toolbar" style="margin:8px 0 0"><button class="mini" data-act="pickSub">자막 파일 불러오기</button></div><input type="file" id="subFile" accept=".srt,.vtt,.txt,text/plain" hidden>
+      <div class="small-note">PC 유튜브에서 영상 아래 ‘더보기’ → ‘스크립트 표시’를 누르면 시간과 함께 자막이 나와요. 전체 선택해서 복사한 뒤 붙여 넣으세요.${S.prefs.key ? " 붙여 넣은 뒤 Gemini가 번역과 정리를 자동으로 해 줘요." : ""}</div></div>
+    </div>
+    <div class="err-txt" id="aErr"></div>
+    <div class="acts"><button class="btn ghost" data-act="close">취소</button><button class="btn" data-act="addGo" data-pre="${pre ? pre.id : ""}">${pre ? "자막으로 만들기" : "추가하기"}</button></div>`);
+  sheet.dataset.kind = "add"; ui.addTab = tab;
+  const f = document.getElementById("subFile");
+  f.addEventListener("change", async () => { const file = f.files && f.files[0]; if (!file) return; document.getElementById("aTxt").value = await file.text(); });
+}
+function addGo(preId) {
+  const err = m => { document.getElementById("aErr").textContent = m; };
+  const url = document.getElementById("aUrl").value; const vid = ytId(url);
+  if (!vid) return err("유튜브 링크를 다시 확인해 주세요.");
+  if (ui.addTab === "ai" && !preId) {
+    if (!S.prefs.key) return err("설정에서 Gemini API 키를 먼저 넣어 주세요.");
+    const from = toSec(document.getElementById("aFrom").value), to = toSec(document.getElementById("aTo").value);
+    if (from != null && to != null && to <= from) return err("끝 시간이 시작 시간보다 뒤여야 해요.");
+    const id = uid();
+    S.lessons[id] = { id, vid, source: "ai", title: "YouTube 영상", created: Date.now(), status: "analyzing", step: "대기 중", pct: 1, range: (from != null || to != null) ? { from: from || 0, to: to || 0 } : null, sents: [] };
+    save("lessons"); closeSheet(); location.hash = "#/v/" + id; enqueue(id); return;
+  }
+  const cues = parseTranscript(document.getElementById("aTxt").value);
+  if (cues.length < 2) return err("시간 정보가 있는 자막을 찾지 못했어요. ‘0:01’ 같은 시간 표시가 함께 있어야 해요.");
+  const sents = cuesToSentences(cues);
+  const id = preId || uid();
+  const L = Object.assign(S.lessons[id] || { id, vid, title: "YouTube 영상", created: Date.now() }, { source: "paste", needPunct: !sents.punct, words: sents.punct ? null : sents.words, sents: sents.map(s => ({ ...s, ko: "", note: "" })), spk: { S1: { name: "Speaker 1", g: "u" } }, transcribed: true, enrichAt: 0, exprs: [], gloss: {}, enriched: false, status: S.prefs.key ? "analyzing" : "ready", error: "", step: "", pct: 66 });
+  S.lessons[id] = L; save("lessons"); closeSheet();
+  if (!L.dur) probeVideo(vid).then(info => { if (info.dur) L.dur = info.dur; if (info.title && L.title === "YouTube 영상") L.title = info.title; save("lessons"); if (route.view === "home") rerender(); });
+  if (location.hash !== "#/v/" + id) location.hash = "#/v/" + id; else rerender();
+  if (S.prefs.key) enqueue(id);
+}
+function settingsSheet() {
+  const p = S.prefs, ms = p.models || [];
+  openSheet(`<h2>설정</h2>
+    <div class="field"><label for="kIn">Gemini API 키</label>
+      <div style="display:flex;gap:8px"><input type="password" id="kIn" value="${esc(p.key)}" placeholder="AIza..." autocomplete="off" spellcheck="false"><button class="mini" data-act="toggleKey" style="height:46px">보기</button></div>
+      <div class="small-note">키는 이 휴대폰 브라우저에만 저장되고, 백업 파일에도 넣지 않아요.</div></div>
+    <div class="acts" style="margin-top:4px"><button class="btn" data-act="saveKey">저장하고 연결 확인</button></div>
+    <div class="err-txt" id="kErr"></div>
+    <div class="field" id="modelField" ${ms.length ? "" : 'style="display:none"'}><label for="mSel">사용할 모델</label>
+      <select id="mSel"><option value="">자동 선택 (${esc(pickModel())})</option>${ms.map(m => `<option value="${esc(m)}" ${p.model === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
+      <div class="small-note">보통은 자동 선택(flash 계열)이 무료 한도와 속도 면에서 가장 좋아요.</div></div>
+    ${cloudSection()}
+    <div class="field" style="margin-top:22px"><label>데이터</label>
+      <div class="kv"><span>영상</span><b>${Object.keys(S.lessons).length}개</b></div>
+      <div class="kv"><span>저장 단어</span><b>${Object.keys(S.words).length}개</b></div>
+      <div class="kv"><span>저장 문장</span><b>${Object.keys(S.sentences).length}개</b></div>
+      <div class="acts"><button class="btn ghost" data-act="exportData">백업 내보내기</button><button class="btn ghost" data-act="importData">백업 불러오기</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="small-note">기록은 이 휴대폰 브라우저에 저장돼요. 브라우저 데이터를 지우거나 휴대폰을 바꾸기 전에 백업해 두세요.</div></div>`);
+  sheet.dataset.kind = "settings";
+  const sel = document.getElementById("mSel"); if (sel) sel.addEventListener("change", () => { S.prefs.model = sel.value; save("prefs"); });
+  const skc = document.getElementById("syncKeyChk"); if (skc) skc.addEventListener("change", () => { S.prefs.syncKey = skc.checked; save("prefs"); });
+  const f = document.getElementById("importFile");
+  f.addEventListener("change", async () => {
+    const file = f.files && f.files[0]; if (!file) return;
+    try { const o = JSON.parse(await file.text()); if (!o || o.app !== "yt-shadowing") throw 0;
+      Object.assign(S.lessons, o.lessons || {}); Object.assign(S.words, o.words || {}); Object.assign(S.sentences, o.sentences || {});
+      if (o.prefs) { const k = S.prefs.key; Object.assign(S.prefs, o.prefs); S.prefs.key = k; }
+      ["lessons", "words", "sentences", "prefs"].forEach(save); closeSheet(); rerender(); toast("백업을 불러왔어요");
+    } catch (e) { toast("이 앱의 백업 파일이 아니에요"); }
+  });
+}
+function wordSheet(el) {
+  const L = curL(), i = +el.dataset.i, word = el.dataset.w, s = L.sents[i];
+  document.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel")); el.classList.add("sel");
+  const r = lookup(word, L);
+  const key = r ? r.key : norm(word);
+  const saved = !!S.words[key];
+  sheetCtx = { word, key, m: r ? r.m : null, ex: s.en, exKo: s.ko, src: L.title, lid: L.id, at: s.s };
+  openSheet(`<div class="big-word">${esc(pretty(word))}</div>
+    ${r && r.key !== norm(word) ? `<div class="lemma">기본형: ${esc(r.key)}</div>` : ""}
+    <div class="meaning" id="wMean">${r ? esc(r.m) : S.prefs.key ? '<span class="spin"></span>문맥에 맞는 뜻을 찾는 중…' : "앱 사전에 아직 없는 단어예요. 설정에서 Gemini API 키를 넣으면 누를 때마다 자동으로 뜻을 찾아 줘요."}</div>
+    ${!r ? `<div class="acts" style="margin-top:0">${S.prefs.key ? `<button class="btn ghost hidden" data-act="aiMean" id="aiMeanBtn">다시 찾기</button>` : ""}<a class="btn ghost" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(word)}" target="_blank" rel="noopener">네이버 사전</a></div>` : ""}
+    <div class="ctx"><div class="en-text">${esc(pretty(s.en))}</div>${s.ko ? `<div class="ko">${esc(s.ko)}</div>` : ""}</div>
+    <div class="acts"><button class="btn ghost" data-act="sayWord" data-k="${esc(word)}">${I.spk.replace("<svg", '<svg style="width:18px;height:18px;vertical-align:-3px;margin-right:4px"')}발음</button>
+    <button class="btn" data-act="toggleSaveWord" id="saveWordBtn" ${!r ? "disabled" : ""}>${saved ? "저장됨 (해제)" : "단어 저장"}</button></div>`, sheetCtx);
+  if (!r && S.prefs.key) fetchMeaning(sheetCtx, L);
+}
+async function fetchMeaning(c, L) {
+  const out = () => document.getElementById("wMean");
+  try {
+    const m = await aiLookup(c.word, c.ex); if (!m) throw new Error("뜻을 찾지 못했어요. 네이버 사전을 이용해 주세요.");
+    if (sheetCtx !== c) return;
+    c.m = m; c.key = norm(c.word); out().textContent = m;
+    const sb = document.getElementById("saveWordBtn"); if (sb) { sb.disabled = false; sb.textContent = S.words[c.key] ? "저장됨 (해제)" : "단어 저장"; }
+    if (L) { L.gloss = L.gloss || {}; L.gloss[c.key] = m; save("lessons"); }
+  } catch (err) {
+    if (sheetCtx !== c) return;
+    if (out()) out().textContent = (err && err.message) || "지금은 뜻을 찾을 수 없어요. 네이버 사전을 이용해 주세요.";
+    const b = document.getElementById("aiMeanBtn"); if (b) b.classList.remove("hidden");
+  }
+}
+function rateSheet() {
+  let rates = [0.5, 0.75, 1, 1.25];
+  try { const a = P.yt && P.ready && P.yt.getAvailablePlaybackRates(); if (a && a.length) rates = a.filter(r => r >= 0.5 && r <= 1.5); } catch (e) {}
+  openSheet(`<h2>재생 속도</h2><div class="presets">${rates.map(r => `<button data-act="ratePick" data-v="${r}" aria-pressed="${S.prefs.rate === r}">${r}×</button>`).join("")}</div>
+    <div class="tip">처음엔 0.75×로 듣고 익숙해지면 1×로 올려 보세요. 유튜브가 속도를 바꿔도 목소리 높이는 그대로 유지해 줘요.</div>`);
+}
+function practiceSheet() {
+  const L = curL(); const multi = multiSpk(L);
+  const pauses = [[1, "보통"], [1.2, "여유 있게"], [1.6, "넉넉하게"]];
+  openSheet(`<h2>연습 모드</h2>
+    <label class="check"><input type="checkbox" id="shChk" ${S.prefs.shadow ? "checked" : ""}> 문장마다 멈추고 따라 말할 시간 주기</label>
+    <div class="field"><label>따라 말할 시간</label><div class="presets" style="margin-top:0">${pauses.map(([v, t]) => `<button data-act="pausePick" data-v="${v}" aria-pressed="${S.prefs.pause === v}">${t}</button>`).join("")}</div></div>
+    ${multi ? `<div class="field" style="margin-top:18px"><label>역할극</label><p class="lemma" style="margin:0 0 10px">고른 사람의 대사 차례엔 소리를 끄고, 그 사이 직접 말해요.</p>
+      <button class="opt" data-act="pickRole" data-v="" aria-pressed="${!ui.role}"><span class="dot"></span>역할극 끄기</button>
+      ${spkKeys(L).filter(k => L.sents.some(s => s.sp === k)).map(k => `<button class="opt" data-act="pickRole" data-v="${esc(k)}" aria-pressed="${ui.role === k}" style="--sc:${spkColor(L, k)}"><span class="dot"></span>${esc(L.spk[k].name)} 역할 하기</button>`).join("")}
+      <label class="check"><input type="checkbox" id="veilChk" ${ui.veil ? "checked" : ""}> 내 대사 영어 가리기 (눌러서 보기)</label></div>` : `<div class="tip">한 사람만 말하는 영상이에요. 위의 ‘따라 말할 시간 주기’를 켜고 쉐도잉해 보세요.</div>`}`);
+  document.getElementById("shChk").addEventListener("change", e => { S.prefs.shadow = e.target.checked; save("prefs"); syncChips(); });
+  const vc = document.getElementById("veilChk"); if (vc) vc.addEventListener("change", e => { ui.veil = e.target.checked; rerenderList(); });
+}
+function syncChips() {
+  const c = document.querySelector('[data-act="practiceSheet"]'); if (c) c.classList.toggle("on", !!(ui.role || S.prefs.shadow));
+  const r = document.getElementById("rateChip"); if (r) r.textContent = S.prefs.rate + "×";
+}
+function rerenderList() { const L = curL(); const el = document.getElementById("slist"); if (L && el) { el.innerHTML = L.sents.map((_, i) => sentHtml(L, i)).join(""); if (cur >= 0) setCur(cur); } }
+function editSheet(i) {
+  const L = curL(); const s = L.sents[i];
+  const d = { s: s.s, e: s.e };
+  const adj = which => `<div class="tadj"><b style="width:28px">${which === "s" ? "시작" : "끝"}</b><button data-act="tAdj" data-w="${which}" data-v="-0.5">−0.5</button><button data-act="tAdj" data-w="${which}" data-v="-0.1">−0.1</button><span class="val" id="tv-${which}">${d[which].toFixed(1)}s</span><button data-act="tAdj" data-w="${which}" data-v="0.1">+0.1</button><button data-act="tAdj" data-w="${which}" data-v="0.5">+0.5</button><button data-act="tNow" data-w="${which}">지금 위치</button></div>`;
+  openSheet(`<h2>문장 편집</h2>
+    ${adj("s")}${adj("e")}
+    <div class="acts" style="margin-top:0"><button class="btn ghost" data-act="tPlay">이 구간 들어 보기</button></div>
+    <div class="field"><label for="eEn">영어</label><textarea id="eEn" style="min-height:70px;font-size:15px">${esc(s.en)}</textarea></div>
+    <div class="field"><label for="eKo">한글 해석</label><textarea id="eKo" style="min-height:60px;font-size:15px">${esc(s.ko || "")}</textarea></div>
+    <div class="acts"><button class="btn ghost danger" data-act="sDel" style="color:var(--bad)">문장 삭제</button><button class="btn" data-act="sSave">저장</button></div>`, { i, d });
+  sheet.dataset.kind = "edit";
+}
+function lessonMenu(id) {
+  const L = S.lessons[id];
+  openSheet(`<h2>${esc(L.title || "YouTube 영상")}</h2>
+    <button class="opt" data-act="renameL" data-id="${id}">제목 바꾸기</button>
+    ${S.prefs.key && L.sents && L.sents.length ? `<button class="opt" data-act="reEnrich" data-id="${id}">번역·표현 다시 만들기</button>` : ""}
+    ${S.prefs.key && L.source === "ai" ? `<button class="opt" data-act="reAnalyze" data-id="${id}">처음부터 다시 분석하기</button>` : ""}
+    <button class="opt" data-act="pasteFor" data-id="${id}">자막 붙여 넣어 다시 만들기</button>
+    <a class="opt" href="https://www.youtube.com/watch?v=${esc(L.vid)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">유튜브에서 열기</a>
+    <button class="opt" data-act="delLesson" data-id="${id}" style="color:var(--bad)">영상 삭제</button>`);
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800); }
+
+/* ---------- events ---------- */
+document.addEventListener("click", async e => {
+  const g = e.target.closest("[data-go]");
+  if (g && !e.target.closest("[data-act]")) { const h = "#/" + g.dataset.go; if (location.hash === h || (h === "#/" && !location.hash)) { quiz = null; go(); } else location.hash = h; closeSheet(); return; }
+  const w = e.target.closest(".w");
+  if (w && route.view === "lesson") {
+    const box = w.closest(".en-text");
+    if (box && box.classList.contains("veil")) { box.classList.remove("veil"); return; }
+    wordSheet(w); return;
+  }
+  const veil = e.target.closest(".en-text.veil"); if (veil) { veil.classList.remove("veil"); return; }
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  const act = a.dataset.act, L = curL();
+  switch (act) {
+    case "close": closeSheet(); break;
+    case "settings": settingsSheet(); break;
+    case "add": addSheet(); break;
+    case "addTab": ui.addTab = a.dataset.v; document.getElementById("tabAi").classList.toggle("hidden", ui.addTab !== "ai"); document.getElementById("tabPaste").classList.toggle("hidden", ui.addTab !== "paste"); sheet.querySelectorAll('[data-act="addTab"]').forEach(b => b.setAttribute("aria-pressed", b === a)); break;
+    case "pickSub": document.getElementById("subFile").click(); break;
+    case "addGo": addGo(a.dataset.pre || null); break;
+    case "pasteFor": closeSheet(); setTimeout(() => addSheet(a.dataset.id), 220); break;
+    case "toggleKey": { const k = document.getElementById("kIn"); k.type = k.type === "password" ? "text" : "password"; a.textContent = k.type === "password" ? "보기" : "숨기기"; break; }
+    case "saveKey": {
+      const k = document.getElementById("kIn").value.trim(), out = document.getElementById("kErr");
+      S.prefs.key = k; save("prefs");
+      if (!k) { out.textContent = ""; toast("키를 지웠어요"); break; }
+      out.style.color = "var(--muted)"; out.textContent = "연결 확인 중…"; a.disabled = true;
+      try { const ms = await listModels(); S.prefs.models = ms; save("prefs"); out.style.color = "var(--ok)"; out.textContent = `연결됐어요. 사용할 수 있는 모델 ${ms.length}개를 찾았어요.`; settingsSheet(); document.getElementById("kErr").style.color = "var(--ok)"; document.getElementById("kErr").textContent = `연결됐어요. 자동 선택 모델: ${pickModel()}`; rerender(); }
+      catch (err) { out.style.color = "var(--bad)"; out.textContent = err.message; }
+      a.disabled = false; break;
+    }
+    case "exportData": {
+      const p = Object.assign({}, S.prefs); delete p.key;
+      const blob = new Blob([JSON.stringify({ app: "yt-shadowing", v: 1, at: new Date().toISOString(), lessons: S.lessons, words: S.words, sentences: S.sentences, prefs: p })], { type: "application/json" });
+      const url = URL.createObjectURL(blob), link = document.createElement("a");
+      link.href = url; link.download = "shadowing-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); toast("백업 파일을 저장했어요"); break;
+    }
+    case "importData": document.getElementById("importFile").click(); break;
+    case "fbSave": { const c = parseFbConfig(document.getElementById("fbIn").value); if (!c) { document.getElementById("fbErr").textContent = "설정값을 읽지 못했어요. apiKey, authDomain, projectId가 들어 있는지 확인해 주세요."; break; } S.prefs.fb = c; save("prefs"); settingsSheet(); cloudInit(); break; }
+    case "fbLogin": a.disabled = true; await cloudLogin(); a.disabled = false; break;
+    case "fbLogout": if (Cloud.auth) await Cloud.auth.signOut(); toast("로그아웃했어요. 기록은 이 기기에 남아 있어요"); break;
+    case "fbSyncNow": setCloud("동기화 중…"); await cloudStart(); toast("동기화했어요"); break;
+    case "fbClear": if (!confirm("이 기기의 Firebase 연결 설정을 지울까요? 클라우드에 저장된 기록은 그대로 남아요.")) break; try { Cloud.auth && await Cloud.auth.signOut(); } catch (x) {} cloudStop(); S.prefs.fb = null; save("prefs"); location.reload(); break;
+    case "lessonMenu": e.stopPropagation(); lessonMenu(a.dataset.id); break;
+    case "renameL": { const X = S.lessons[a.dataset.id]; const t = prompt("새 제목", X.title || ""); if (t && t.trim()) { X.title = t.trim(); X.titleSet = true; save("lessons"); closeSheet(); rerender(); } break; }
+    case "reEnrich": { const X = S.lessons[a.dataset.id]; X.enrichAt = 0; X.exprs = []; X.gloss = {}; X.enriched = false; save("lessons"); closeSheet(); enqueue(X.id); rerender(); break; }
+    case "reAnalyze": { const X = S.lessons[a.dataset.id]; if (!confirm("받아쓰기부터 다시 해요. 직접 고친 시간과 문장은 사라져요. 계속할까요?")) break; Object.assign(X, { sents: [], transcribed: false, enriched: false, chunks: null, raw: null, spk: {} }); delete X.chunks; save("lessons"); closeSheet(); enqueue(X.id); rerender(); break; }
+    case "delLesson": { const X = S.lessons[a.dataset.id]; if (!confirm(`‘${X.title}’을 삭제할까요? 저장한 단어와 문장은 남아요.`)) break; tomb("lessons", X.id); delete S.lessons[X.id]; const qi = queue.indexOf(X.id); if (qi >= 0) queue.splice(qi, 1); save("lessons"); closeSheet(); if (route.view === "lesson") location.hash = "#/"; else rerender(); toast("영상을 삭제했어요"); break; }
+    case "retry": { const X = S.lessons[a.dataset.id]; X.status = "analyzing"; X.error = ""; save("lessons"); enqueue(X.id); rerender(); break; }
+    case "toggleMini": S.prefs.mini = !S.prefs.mini; save("prefs"); document.getElementById("vwrap").classList.toggle("mini", S.prefs.mini); a.textContent = S.prefs.mini ? "영상 크게" : "영상 작게"; break;
+    case "toggleExp": ui.expOpen = !ui.expOpen; document.getElementById("expPanel").classList.toggle("open", ui.expOpen); a.setAttribute("aria-expanded", ui.expOpen); break;
+    case "playExp": { const ex = L.exprs[+a.dataset.i][0].toLowerCase().replace(/[’]/g, "'").replace(/[^a-z' ]/g, "").trim(); const k = L.sents.findIndex(s => s.en.toLowerCase().replace(/[’]/g, "'").includes(ex)); if (k >= 0) playSingle(k); else sayWord(L.exprs[+a.dataset.i][0]); break; }
+    case "saveExp": { const i = +a.dataset.i, sid = L.id + ":x" + i, ex = L.exprs[i];
+      if (S.sentences[sid]) { tomb("sentences", sid); delete S.sentences[sid]; toast("저장을 해제했어요"); } else { const k = L.sents.findIndex(s => s.en.toLowerCase().includes(ex[0].toLowerCase())); S.sentences[sid] = { en: ex[0], ko: ex[1], note: ex[2], src: L.title + " · 핵심 표현", lid: L.id, at: k >= 0 ? L.sents[k].s : 0, t: Date.now() }; toast("표현을 저장했어요"); }
+      save("sentences"); a.style.color = S.sentences[sid] ? "var(--s3)" : "var(--muted)"; a.innerHTML = S.sentences[sid] ? I.starOn : I.star; break; }
+    case "playSent": playSingle(+a.dataset.i); break;
+    case "saveSent": { const i = +a.dataset.i, sid = sidOf(L, i), s = L.sents[i];
+      if (S.sentences[sid]) { tomb("sentences", sid); delete S.sentences[sid]; toast("저장을 해제했어요"); } else { S.sentences[sid] = { en: s.en, ko: s.ko, note: s.note, src: L.title, lid: L.id, at: s.s, t: Date.now() }; toast("문장을 저장했어요"); }
+      save("sentences"); a.classList.toggle("on", !!S.sentences[sid]); a.innerHTML = S.sentences[sid] ? I.starOn : I.star; break; }
+    case "editSent": editSheet(+a.dataset.i); break;
+    case "tAdj": { const c = sheetCtx; c.d[a.dataset.w] = Math.max(0, Math.round((c.d[a.dataset.w] + +a.dataset.v) * 10) / 10); document.getElementById("tv-" + a.dataset.w).textContent = c.d[a.dataset.w].toFixed(1) + "s"; break; }
+    case "tNow": { const c = sheetCtx; if (!P.yt || !P.ready) { toast("영상이 아직 준비되지 않았어요"); break; } c.d[a.dataset.w] = Math.round(P.yt.getCurrentTime() * 10) / 10; document.getElementById("tv-" + a.dataset.w).textContent = c.d[a.dataset.w].toFixed(1) + "s"; break; }
+    case "tPlay": { const c = sheetCtx; if (c.d.e <= c.d.s) { toast("끝 시간이 시작보다 뒤여야 해요"); break; } playRange(c.d.s, c.d.e); break; }
+    case "sSave": { const c = sheetCtx, s = L.sents[c.i]; if (c.d.e <= c.d.s) { toast("끝 시간이 시작보다 뒤여야 해요"); break; }
+      s.s = c.d.s; s.e = c.d.e; s.en = document.getElementById("eEn").value.trim() || s.en; s.ko = document.getElementById("eKo").value.trim();
+      L.sents.sort((x, y) => x.s - y.s); save("lessons"); closeSheet(); rerenderList(); toast("저장했어요"); break; }
+    case "sDel": { const c = sheetCtx; if (!confirm("이 문장을 삭제할까요?")) break; L.sents.splice(c.i, 1); save("lessons"); closeSheet(); stopEngine(); cur = -1; rerenderList(); break; }
+    case "peekKo": { const i = +a.dataset.i; ui.revealKo[i] = true; const el = document.getElementById("sr" + i); const now = el.classList.contains("now"); el.outerHTML = sentHtml(L, i); if (now) document.getElementById("sr" + i).classList.add("now"); break; }
+    case "toggleKo": S.prefs.showKo = !S.prefs.showKo; ui.revealKo = {}; save("prefs"); a.classList.toggle("on", S.prefs.showKo); a.setAttribute("aria-pressed", S.prefs.showKo); rerenderList(); break;
+    case "toggleRepeat": S.prefs.repeat = !S.prefs.repeat; save("prefs"); a.classList.toggle("on", S.prefs.repeat); a.setAttribute("aria-pressed", S.prefs.repeat); toast(S.prefs.repeat ? "한 문장 반복을 켰어요" : "한 문장 반복을 껐어요"); break;
+    case "playAll": {
+      let st = -1; try { st = P.yt && P.ready ? P.yt.getPlayerState() : -1; } catch (x) {}
+      if (st === 1 || P.shadowUntil) { try { P.yt.pauseVideo(); } catch (x) {} stopEngine(); }
+      else playFrom(cur >= 0 ? cur : 0);
+      break;
+    }
+    case "prev": case "next": { const n = Math.min(L.sents.length - 1, Math.max(0, (cur < 0 ? 0 : cur) + (act === "next" ? 1 : -1))); if (P.mode === "cont") playFrom(n); else playSingle(n); break; }
+    case "rateSheet": rateSheet(); break;
+    case "ratePick": S.prefs.rate = +a.dataset.v; save("prefs"); try { P.yt && P.yt.setPlaybackRate(S.prefs.rate); } catch (x) {} sheet.querySelectorAll('[data-act="ratePick"]').forEach(b => b.setAttribute("aria-pressed", b === a)); syncChips(); break;
+    case "practiceSheet": practiceSheet(); break;
+    case "pausePick": S.prefs.pause = +a.dataset.v; save("prefs"); sheet.querySelectorAll('[data-act="pausePick"]').forEach(b => b.setAttribute("aria-pressed", b === a)); break;
+    case "pickRole": ui.role = a.dataset.v || null; try { P.yt && P.yt.unMute(); } catch (x) {} closeSheet(); rerenderList(); syncChips(); toast(ui.role ? L.spk[ui.role].name + " 역할로 연습해요" : "역할극을 껐어요"); break;
+    case "sayWord": sayWord(a.dataset.k); break;
+    case "sayText": sayWord(a.dataset.t); break;
+    case "aiMean": { a.classList.add("hidden"); document.getElementById("wMean").innerHTML = '<span class="spin"></span>문맥에 맞는 뜻을 찾는 중…'; fetchMeaning(sheetCtx, L); break; }
+    case "toggleSaveWord": {
+      const c = sheetCtx; if (!c || !c.m) break;
+      if (S.words[c.key]) { tomb("words", c.key); delete S.words[c.key]; a.textContent = "단어 저장"; toast("단어집에서 뺐어요"); }
+      else { S.words[c.key] = { key: c.key, m: c.m, ex: c.ex, exKo: c.exKo, src: c.src, lid: c.lid, at: c.at, t: Date.now(), known: false }; a.textContent = "저장됨 (해제)"; toast("단어집에 저장했어요"); }
+      save("words");
+      document.querySelectorAll(".w").forEach(x => { const r = lookup(x.dataset.w, L); x.classList.toggle("saved", !!(r && S.words[r.key])); });
+      break;
+    }
+    case "wf": ui.wordFilter = a.dataset.v; renderWords(); break;
+    case "openWord": ui.openWord = ui.openWord === a.dataset.k ? null : a.dataset.k; renderWords(); break;
+    case "toggleKnown": { const x = S.words[a.dataset.k]; if (x) { x.known = !x.known; x.t = Date.now(); save("words"); renderWords(); } break; }
+    case "delWord": tomb("words", a.dataset.k); delete S.words[a.dataset.k]; ui.openWord = null; save("words"); renderWords(); toast("단어를 삭제했어요"); break;
+    case "delSent": tomb("sentences", a.dataset.id); delete S.sentences[a.dataset.id]; save("sentences"); renderSaved(); toast("문장을 삭제했어요"); break;
+    case "startCards": startCards(); break;
+    case "startMcq": startMcq(); break;
+    case "quitQuiz": quiz = null; rerender(); break;
+    case "flip": quiz.flip = !quiz.flip; document.getElementById("card").classList.toggle("flip", quiz.flip); break;
+    case "cardNext": { const x = quiz.deck[quiz.i]; if (a.dataset.v === "1") { quiz.known++; if (S.words[x.key]) S.words[x.key].known = true; save("words"); } quiz.i++; quiz.flip = false; renderQuiz(); break; }
+    case "pick": { const it = quiz.qs[quiz.i]; quiz.picked = +a.dataset.i; if (it.choices[quiz.picked] === it.w.m) quiz.score++; renderQuiz(); break; }
+    case "mcqNext": quiz.i++; quiz.picked = null; renderQuiz(); break;
+  }
+});
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".w,[data-act='flip'],.vcard")) { e.preventDefault(); e.target.click(); }
+});
+window.addEventListener("scroll", () => { const t = document.getElementById("top"); if (t) t.classList.toggle("scrolled", scrollY > 4); }, { passive: true });
+document.addEventListener("visibilitychange", () => { if (document.hidden) ["lessons", "words", "sentences", "prefs"].forEach(k => Store.set(k, S[k])); });
+
+/* ---------- cloud sync (Firebase: Google sign-in + Firestore) ---------- */
+const FB_VER = "10.14.1";
+const Cloud = { app: null, auth: null, db: null, user: null, ready: false, unsub: [], pushT: {}, last: {}, status: "", loading: false };
+function parseFbConfig(txt) {
+  const o = {};
+  String(txt || "").replace(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g, (m, k, v) => { o[k] = v; return m; });
+  if (!(o.apiKey && o.projectId && o.authDomain)) return null;
+  const c = { apiKey: o.apiKey, authDomain: o.authDomain, projectId: o.projectId };
+  ["storageBucket", "messagingSenderId", "appId"].forEach(k => { if (o[k]) c[k] = o[k]; });
+  return c;
+}
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.")); document.head.appendChild(s); }); }
+function setCloud(msg) { Cloud.status = msg; const el = document.getElementById("cloudStatus"); if (el) el.textContent = msg; const h = document.getElementById("homeCloud"); if (h) h.textContent = cloudBadge(); }
+function cloudBadge() { if (!S.prefs.fb) return ""; if (!Cloud.user) return "☁ 클라우드 저장 꺼짐 (로그인 필요)"; return "☁ " + (Cloud.status || "동기화됨"); }
+function fbErr(e) {
+  const c = (e && e.code) || "";
+  if (c === "auth/unauthorized-domain") return "이 주소가 Firebase에 등록되지 않았어요. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 " + location.hostname + " 을 추가해 주세요.";
+  if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return "로그인 창이 닫혔어요.";
+  if (c === "auth/operation-not-allowed") return "Firebase에서 Google 로그인이 꺼져 있어요. Authentication → 로그인 방법에서 Google을 사용 설정해 주세요.";
+  if (c === "permission-denied") return "Firestore 보안 규칙이 막고 있어요. 안내한 규칙을 그대로 붙여 넣었는지 확인해 주세요.";
+  if (c === "failed-precondition" || /does not exist|database/i.test(e && e.message || "")) return "Firestore 데이터베이스가 아직 없어요. Firebase 콘솔에서 Firestore Database를 만들어 주세요.";
+  return (e && e.message) || String(e);
+}
+async function cloudInit() {
+  if (!S.prefs.fb || Cloud.app || Cloud.loading) return;
+  if (location.protocol === "file:") { setCloud("웹 주소(GitHub Pages)로 열어야 동기화할 수 있어요"); return; }
+  Cloud.loading = true;
+  try {
+    for (const m of ["app", "auth", "firestore"]) await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${m}-compat.js`);
+    Cloud.app = firebase.initializeApp(S.prefs.fb); Cloud.auth = firebase.auth(); Cloud.db = firebase.firestore();
+    try { await Cloud.auth.getRedirectResult(); } catch (e) { setCloud(fbErr(e)); }
+    Cloud.auth.onAuthStateChanged(u => { Cloud.user = u; if (u) cloudStart(); else cloudStop(); refreshCloudUI(); });
+  } catch (e) { setCloud(fbErr(e)); }
+  Cloud.loading = false;
+}
+async function cloudLogin() {
+  if (!Cloud.auth) { await cloudInit(); if (!Cloud.auth) return; }
+  const p = new firebase.auth.GoogleAuthProvider();
+  try { await Cloud.auth.signInWithPopup(p); }
+  catch (e) {
+    if (/popup-blocked|operation-not-supported|web-storage/.test(e.code || "")) { try { await Cloud.auth.signInWithRedirect(p); } catch (x) { setCloud(fbErr(x)); } }
+    else setCloud(fbErr(e));
+  }
+}
+function cloudStop() { Cloud.ready = false; Cloud.unsub.forEach(f => { try { f(); } catch (e) {} }); Cloud.unsub = []; Cloud.last = {}; setCloud(""); }
+const uref = () => Cloud.db.collection("users").doc(Cloud.user.uid);
+const plain = x => JSON.parse(JSON.stringify(x == null ? null : x));
+function lessonToFs(L) {
+  const x = plain(L); delete x.step; delete x.pct;
+  if (x.exprs) x.exprs = x.exprs.map(e => ({ en: e[0] || "", ko: e[1] || "", note: e[2] || "" }));
+  if (x.words) x.words = x.words.map(w => ({ w: w[0], t: w[1], e: w[2] }));
+  return x;
+}
+function lessonFromFs(x) {
+  if (x.exprs) x.exprs = x.exprs.map(e => Array.isArray(e) ? e : [e.en, e.ko, e.note]);
+  if (x.words) x.words = x.words.map(w => Array.isArray(w) ? w : [w.w, w.t, w.e]);
+  return x;
+}
+function tomb(part, key) { S.tomb[part] = S.tomb[part] || {}; S.tomb[part][key] = Date.now(); save("tomb"); }
+function mergeTomb(r) { if (!r) return; ["words", "sentences", "lessons"].forEach(p => Object.entries(r[p] || {}).forEach(([k, t]) => { if (!(S.tomb[p][k] >= t)) S.tomb[p][k] = t; })); }
+function mergeMap(part, remote) {
+  const loc = S[part]; let changed = false;
+  Object.entries(remote || {}).forEach(([k, v]) => { if (!loc[k] || (v.t || 0) > (loc[k].t || 0) || (v.known !== loc[k].known && (v.t || 0) >= (loc[k].t || 0))) { loc[k] = v; changed = true; } });
+  Object.entries(S.tomb[part] || {}).forEach(([k, t]) => { if (loc[k] && (loc[k].t || 0) <= t) { delete loc[k]; changed = true; } });
+  return changed;
+}
+function applyLessonTombs() { let ch = false; Object.entries(S.tomb.lessons || {}).forEach(([id, t]) => { if (S.lessons[id] && (S.lessons[id].created || 0) <= t) { delete S.lessons[id]; ch = true; } }); return ch; }
+async function cloudStart() {
+  setCloud("동기화 중…");
+  try {
+    const [metaSnap, lesSnap] = await Promise.all([uref().collection("meta").get(), uref().collection("lessons").get()]);
+    const meta = {}; metaSnap.forEach(d => { meta[d.id] = d.data(); });
+    mergeTomb(meta.tomb);
+    mergeMap("words", meta.words && meta.words.items);
+    mergeMap("sentences", meta.sentences && meta.sentences.items);
+    if (meta.prefs && meta.prefs.v) { const keep = { key: S.prefs.key, fb: S.prefs.fb, syncKey: S.prefs.syncKey }; Object.assign(S.prefs, meta.prefs.v, keep); }
+    if (meta.secrets && meta.secrets.geminiKey && !S.prefs.key) { S.prefs.key = meta.secrets.geminiKey; S.prefs.syncKey = true; }
+    lesSnap.forEach(d => { const r = lessonFromFs(d.data()); const l = S.lessons[d.id]; if (!l || ((r.updated || 0) > (l.updated || 0) && running !== d.id)) S.lessons[d.id] = Object.assign(r, { id: d.id }); });
+    applyLessonTombs();
+    ["lessons", "words", "sentences", "prefs", "tomb"].forEach(k => Store.set(k, S[k]));
+    Cloud.ready = true;
+    await pushAll(true);
+    listen();
+    setCloud("동기화됨 · " + hhmm(Date.now())); rerender();
+  } catch (e) { setCloud("동기화 실패: " + fbErr(e)); }
+}
+function prefsForCloud() { const p = plain(S.prefs); delete p.key; delete p.fb; return p; }
+async function pushPart(part, force) {
+  if (!Cloud.ready || !Cloud.user) return;
+  const col = uref().collection("meta");
+  try {
+    if (part === "lessons") {
+      for (const L of Object.values(S.lessons)) {
+        const fs = lessonToFs(L); delete fs.updated; const h = JSON.stringify(fs);
+        if (!force && Cloud.last["L:" + L.id] === h) continue;
+        if (Cloud.last["L:" + L.id] !== undefined || !L.updated) L.updated = Date.now();
+        fs.updated = L.updated; Cloud.last["L:" + L.id] = h;
+        await uref().collection("lessons").doc(L.id).set(fs);
+      }
+      for (const id of Object.keys(S.tomb.lessons || {})) if (!S.lessons[id] && Cloud.last["D:" + id] !== 1) { Cloud.last["D:" + id] = 1; await uref().collection("lessons").doc(id).delete().catch(() => {}); }
+      return;
+    }
+    let doc, data;
+    if (part === "words" || part === "sentences") { doc = part; data = { items: plain(S[part]) }; }
+    else if (part === "prefs") {
+      doc = "prefs"; data = { v: prefsForCloud() };
+      const sk = S.prefs.syncKey ? (S.prefs.key || "") : "";
+      if (force || Cloud.last.secret !== sk) { Cloud.last.secret = sk; await col.doc("secrets").set({ geminiKey: sk }); }
+    }
+    else if (part === "tomb") { doc = "tomb"; data = plain(S.tomb); }
+    else return;
+    const h = JSON.stringify(data);
+    if (!force && Cloud.last[doc] === h) return;
+    Cloud.last[doc] = h;
+    await col.doc(doc).set(data);
+    setCloud("동기화됨 · " + hhmm(Date.now()));
+  } catch (e) { setCloud("동기화 실패: " + fbErr(e)); }
+}
+async function pushAll(force) { for (const p of ["tomb", "words", "sentences", "prefs", "lessons"]) await pushPart(p, force); }
+function schedulePush(part) {
+  if (!Cloud.ready) return;
+  clearTimeout(Cloud.pushT[part]);
+  Cloud.pushT[part] = setTimeout(() => pushPart(part), part === "lessons" ? 4000 : 1500);
+}
+function listen() {
+  Cloud.unsub.forEach(f => f()); Cloud.unsub = [];
+  Cloud.unsub.push(uref().collection("meta").onSnapshot(snap => {
+    if (snap.metadata.hasPendingWrites) return;
+    let ch = false;
+    snap.docChanges().forEach(c => {
+      const d = c.doc.data(), id = c.doc.id;
+      if (id === "tomb") { mergeTomb(d); ch = mergeMap("words") || ch; ch = mergeMap("sentences") || ch; ch = applyLessonTombs() || ch; }
+      if (id === "words" || id === "sentences") { if (Cloud.last[id] !== JSON.stringify({ items: d.items })) ch = mergeMap(id, d.items) || ch; }
+    });
+    if (ch) { ["words", "sentences", "lessons"].forEach(k => Store.set(k, S[k])); softRerender(); }
+  }, e => setCloud("동기화 실패: " + fbErr(e))));
+  Cloud.unsub.push(uref().collection("lessons").onSnapshot(snap => {
+    if (snap.metadata.hasPendingWrites) return;
+    let ch = false;
+    snap.docChanges().forEach(c => {
+      if (c.type === "removed") return;
+      const id = c.doc.id, r = lessonFromFs(c.doc.data()), l = S.lessons[id];
+      if ((S.tomb.lessons || {})[id] >= (r.created || 0)) return;
+      if (running === id) return;
+      if (!l || (r.updated || 0) > (l.updated || 0)) { S.lessons[id] = Object.assign(r, { id }); const fs = lessonToFs(S.lessons[id]); delete fs.updated; Cloud.last["L:" + id] = JSON.stringify(fs); ch = true; }
+    });
+    if (ch) { Store.set("lessons", S.lessons); softRerender(); }
+  }, e => setCloud("동기화 실패: " + fbErr(e))));
+}
+function softRerender() {
+  if (sheet.classList.contains("show")) return;
+  if (route.view === "lesson") { if (!S.lessons[route.id]) { location.hash = "#/"; return; } if (P.mode) return; }
+  rerender();
+}
+function refreshCloudUI() { if (sheet.dataset.kind === "settings") settingsSheet(); const h = document.getElementById("homeCloud"); if (h) h.textContent = cloudBadge(); }
+function cloudSection() {
+  const fb = S.prefs.fb;
+  if (!fb) return `<div class="field" style="margin-top:22px"><label>클라우드 저장 (Firebase)</label>
+    <div class="small-note" style="margin:0 0 8px">Firebase 콘솔에서 복사한 설정값(<code>const firebaseConfig = { … }</code>)을 통째로 붙여 넣어 주세요.</div>
+    <textarea id="fbIn" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  authDomain: &quot;...&quot;,&#10;  projectId: &quot;...&quot;,&#10;  ...&#10;};" style="min-height:110px"></textarea>
+    <div class="acts"><button class="btn" data-act="fbSave">설정 저장</button></div><div class="err-txt" id="fbErr"></div></div>`;
+  return `<div class="field" style="margin-top:22px"><label>클라우드 저장 (Firebase)</label>
+    <div class="kv"><span>프로젝트</span><b>${esc(fb.projectId)}</b></div>
+    <div class="kv"><span>계정</span><b>${Cloud.user ? esc(Cloud.user.email || "로그인됨") : "로그인 안 됨"}</b></div>
+    <div class="small-note" id="cloudStatus">${esc(Cloud.status)}</div>
+    <div class="acts">${Cloud.user ? `<button class="btn ghost" data-act="fbSyncNow">지금 동기화</button><button class="btn ghost" data-act="fbLogout">로그아웃</button>` : `<button class="btn" data-act="fbLogin">Google로 로그인</button>`}</div>
+    <label class="check"><input type="checkbox" id="syncKeyChk" ${S.prefs.syncKey ? "checked" : ""}> Gemini API 키도 클라우드에 저장 (다른 기기에서 다시 입력할 필요 없음)</label>
+    <div class="toolbar"><button class="mini danger" data-act="fbClear">Firebase 설정 지우기</button></div></div>`;
+}
+
+/* ---------- boot ---------- */
+window.__app = { Cloud, parseFbConfig, cloudStart, pushAll, parseTranscript, cuesToSentences, buildSents, ytId, toSec, S, gemJSON, transPrompt, enrichPrompt, pickModel, lookup };
+loadAll().then(() => {
+  // resume unfinished analyses
+  Object.values(S.lessons).forEach(L => { if (L.status === "analyzing") enqueue(L.id); });
+  setInterval(() => Object.values(S.lessons).forEach(L => { if (L.status === "quota" && Date.now() >= (L.resumeAt || 0)) { L.status = "analyzing"; enqueue(L.id); } }), 30000);
+  Object.values(S.lessons).forEach(L => { if (L.status === "quota" && Date.now() >= (L.resumeAt || 0)) { L.status = "analyzing"; enqueue(L.id); } });
+  route = parseHash(); rerender();
+  cloudInit();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Cloud.ready) pushAll(false); });
+  if (S.prefs.key && !(S.prefs.models || []).length) listModels().then(ms => { S.prefs.models = ms; save("prefs"); }).catch(() => {});
+});
+})();
+</script>
+</body>
+</html>
