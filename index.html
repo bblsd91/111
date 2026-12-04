@@ -253,7 +253,13 @@ select{height:44px;border-radius:12px;border:1px solid var(--line);background:va
 .sr .small svg{width:18px;height:18px}
 .sr .small.on{color:var(--s3)}
 .sr.mine .en-text.veil{filter:blur(7px);user-select:none}
-.gnote{font-size:13px;color:var(--s1);margin-top:3px}
+.gnote{font-size:13.5px;line-height:1.55;color:var(--ink);margin-top:8px;padding:8px 10px 8px 12px;border-radius:10px;background:color-mix(in srgb,var(--s1) 8%,transparent);border-left:2px solid var(--s1)}
+.gnote .gl{font-size:12px;font-weight:700;color:var(--s1);margin-bottom:3px}
+.gnote ul{margin:0;padding-left:16px}
+.gnote li{margin:3px 0}
+.gnote .q{font-family:var(--serif);font-weight:600;font-size:14.5px}
+.gnote .clean{margin-top:6px}
+.gnote .gl2{font-size:12.5px;font-weight:700;color:var(--s1)}
 .sr.now .gnote{color:inherit;opacity:.85}
 .pbar-shadow{position:absolute;left:0;right:0;top:-3px;height:3px;background:transparent;overflow:hidden}
 .pbar-shadow i{display:block;height:100%;width:0;background:var(--s2)}
@@ -554,7 +560,9 @@ const SCH_TRANS = { type: T.O, properties: {
   sentences: { type: T.A, items: { type: T.O, properties: { start: { type: T.N }, end: { type: T.N }, speaker: { type: T.S }, text: { type: T.S } }, required: ["start", "end", "text"] } }
 }, required: ["sentences"] };
 const SCH_ENRICH = { type: T.O, properties: {
-  items: { type: T.A, items: { type: T.O, properties: { i: { type: T.I }, ko: { type: T.S }, note: { type: T.S } }, required: ["i", "ko"] } },
+  items: { type: T.A, items: { type: T.O, properties: { i: { type: T.I }, ko: { type: T.S },
+    points: { type: T.A, items: { type: T.O, properties: { part: { type: T.S }, explain: { type: T.S } }, required: ["part", "explain"] } },
+    clean: { type: T.S } }, required: ["i", "ko"] } },
   expressions: { type: T.A, items: { type: T.O, properties: { en: { type: T.S }, ko: { type: T.S }, note: { type: T.S } }, required: ["en", "ko"] } },
   glossary: { type: T.A, items: { type: T.O, properties: { word: { type: T.S }, meaning: { type: T.S } }, required: ["word", "meaning"] } }
 }, required: ["items"] };
@@ -572,7 +580,9 @@ If nobody speaks in this part, return an empty sentences array.`;
 }
 function enrichPrompt(lines, nExpr) {
   return `Below are numbered sentences from an English video transcript. Prepare study material for a Korean learner of American English.
-1. items: for every sentence, "ko" is a natural Korean translation that fits the context. "note" is only for a sentence that is ungrammatical, very colloquial, or uses slang or a reduced form: explain it in one short Korean line, for example "구어체: gonna = going to". Otherwise use an empty string. Never change the English.
+1. items: for every sentence, "ko" is a natural Korean translation that fits the context. Never change the English.
+   "points": only for a sentence that has something a Korean learner could misread or find ungrammatical: a false start or self-correction, a cut-off or run-on sentence, a dropped word, a reduced form (gonna, wanna, gotta, kinda, 'cause), slang, or a word used in a casual meaning different from its dictionary meaning (for example "obsessed" meaning "love it", "in" meaning "wearing"). For each such spot give "part" = the exact words copied from the sentence, and "explain" = a clear Korean explanation of 1 or 2 sentences saying what is happening there and what it means, written for an intermediate learner. List every such spot in the sentence, in order. For an ordinary sentence use an empty array.
+   "clean": only when the sentence is grammatically broken (false start, cut-off, missing words, run-on), the same sentence rewritten as natural, grammatical English with the same meaning. Otherwise an empty string.
 2. expressions: up to ${nExpr} useful idioms, phrasal verbs or set phrases that appear in these sentences. "en" is the phrase as it appears, "ko" its Korean meaning, "note" one Korean sentence about nuance or usage.
 3. glossary: every content word (every noun, verb, adjective and adverb, even very common ones like "skirt" or "beautiful"), every phrasal verb, and every proper noun in these sentences. Skip only articles, pronouns, auxiliaries and basic prepositions or conjunctions (a, the, I, you, is, do, to, of, and, but). "word" is the lowercase base form (phrasal verbs as "pick up"). "meaning" is a short Korean meaning that fits this context, starting with a part-of-speech tag in parentheses: (명), (동), (형), (부), (전), (접), (감), (구) or (고유).
 Sentences:
@@ -740,13 +750,13 @@ async function enrich(L) {
     const lines = L.sents.slice(a, b).map((s, k) => `${a + k}. ${s.en}`).join("\n");
     const nExpr = Math.max(3, Math.round(18 * (b - a) / n));
     const res = await live(L, `번역하고 핵심 표현·단어 뜻을 정리하는 중 (${b}/${n}문장)`, 66 + 33 * a / n, (() => { let n = 0; return () => { n++; return gemJSON([{ text: enrichPrompt(lines, nExpr) }], SCH_ENRICH, false, n >= 3 ? { model: altModel(pickModel()) } : {}); }; })());
-    (res.items || []).forEach(it => { const s = L.sents[it.i]; if (s && it.i >= a && it.i < b) { s.ko = it.ko || ""; s.note = it.note || ""; } });
+    (res.items || []).forEach(it => { const s = L.sents[it.i]; if (s && it.i >= a && it.i < b) { s.ko = it.ko || ""; s.note = ""; s.pts = (it.points || []).filter(p => p && p.part && p.explain).map(p => ({ part: String(p.part).trim(), explain: String(p.explain).trim() })); s.clean = (it.clean || "").trim(); } });
     const have = new Set(L.exprs.map(e => e[0].toLowerCase()));
     (res.expressions || []).forEach(e => { if (e.en && !have.has(e.en.toLowerCase())) { have.add(e.en.toLowerCase()); L.exprs.push([e.en, e.ko || "", e.note || ""]); } });
     (res.glossary || []).forEach(g => { if (g.word && g.meaning) L.gloss[norm(g.word.trim())] = g.meaning.trim(); });
     L.enrichAt = b; save("lessons");
   }
-  L.enriched = true;
+  L.enriched = true; L.nv = 2;
 }
 async function aiLookup(word, sentence) {
   const body = { contents: [{ role: "user", parts: [{ text: `영어 단어 "${word}"가 다음 문장에서 쓰인 뜻을 한국어로 짧게 알려줘. 형식: (품사) 뜻. 품사는 명, 동, 형, 부, 전, 접, 감, 구, 고유 중 하나. 한 줄만, 다른 설명 없이.\n문장: ${sentence}` }] }], generationConfig: { temperature: 0.2 } };
@@ -847,9 +857,15 @@ function sentHtml(L, i) {
       <button class="small" data-act="editSent" data-i="${i}" aria-label="문장 편집">${I.more}</button></div>
     <div class="en-text${mine && ui.veil ? " veil" : ""}">${wordsHtml(s.en, i, L)}</div>
     ${s.ko ? (koShown ? `<div class="ko">${esc(s.ko)}</div>` : `<button class="ko-peek" data-act="peekKo" data-i="${i}">해석 보기</button>`) : ""}
-    ${s.note && koShown ? `<div class="gnote">${esc(s.note)}</div>` : ""}
+    ${koShown ? noteHtml(s) : ""}
   </div>`;
 }
+function noteHtml(s) {
+  const pts = s.pts || [];
+  if (!pts.length && !s.clean) return s.note ? `<div class="gnote"><div class="gl">문법·표현 메모</div><div>${esc(s.note)}</div></div>` : "";
+  return `<div class="gnote"><div class="gl">문법·표현 메모</div>${pts.length ? `<ul>${pts.map(p => `<li><span class="q">${esc(pretty(p.part))}</span> ${esc(p.explain)}</li>`).join("")}</ul>` : ""}${s.clean ? `<div class="clean"><span class="gl2">정리하면 →</span> <span class="q">${esc(pretty(s.clean))}</span></div>` : ""}</div>`;
+}
+const noteText = s => (s.pts && s.pts.length ? s.pts.map(p => `‘${p.part}’ ${p.explain}`).join(" / ") : (s.note || "")) + (s.clean ? (s.pts && s.pts.length || s.note ? " / " : "") + "정리하면 → " + s.clean : "");
 function renderLesson() {
   const L = curL(); ensureIds(L);
   const busy = L.status === "analyzing" || queue.includes(L.id);
@@ -907,12 +923,12 @@ function mountPlayer(vid) {
     P.yt = new YT.Player("ytbox", { videoId: vid, host: "https://www.youtube.com", playerVars: Object.assign({ playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, cc_load_policy: 0 }, location.protocol.startsWith("http") ? { origin: location.origin } : {}), events: {
       onReady: () => { P.ready = true; try { P.yt.setPlaybackRate(S.prefs.rate); } catch (e) {} if (P.pending) { const f = P.pending; P.pending = null; f(); } },
       onStateChange: onState,
-      onError: e => { const box = document.querySelector(".vbox"); if (box) box.innerHTML = `<div class="perr">${esc(PERR[e.data] || "영상을 재생할 수 없어요 (" + e.data + ").")}</div>`; P.ready = false; }
+      onError: e => { P.err = PERR[e.data] || "영상을 재생할 수 없어요 (" + e.data + ")."; const box = document.querySelector(".vbox"); if (box) box.innerHTML = `<div class="perr">${esc(P.err)}</div>`; P.ready = false; }
     } });
   }).catch(e => { const box = document.querySelector(".vbox"); if (box) box.innerHTML = `<div class="perr">${esc(e.message)}</div>`; });
 }
-function destroyPlayer() { try { P.yt && P.yt.destroy(); } catch (e) {} P.yt = null; P.ready = false; P.vid = null; P.pending = null; }
-function whenReady(f) { if (P.ready && P.yt) f(); else P.pending = f; }
+function destroyPlayer() { try { P.yt && P.yt.destroy(); } catch (e) {} P.yt = null; P.ready = false; P.vid = null; P.pending = null; P.err = null; }
+function whenReady(f) { if (P.err) { toast(P.err); return; } if (P.ready && P.yt) f(); else { P.pending = f; setTimeout(() => { if (P.pending === f && !P.ready) toast(P.err || "영상이 아직 준비되지 않았어요. 잠시 후 다시 눌러 주세요."); }, 6000); } }
 function onState(e) {
   const playing = e.data === 1;
   setPlayBtn(playing || !!P.shadowUntil);
@@ -949,28 +965,35 @@ function tick() {
     if (Date.now() >= P.shadowUntil) {
       P.shadowUntil = 0; shadowUI(false);
       const n = L.sents[P.idx + 1];
-      if (n) { P.yt.seekTo(Math.max(0, n.s - 0.15), true); P.yt.playVideo(); } else stopEngine();
+      if (n) { goIdx(L, P.idx + 1); P.guard = Date.now() + 1200; P.yt.seekTo(Math.max(0, n.s - 0.1), true); P.yt.playVideo(); } else stopEngine();
     }
     return;
   }
   if (st !== 1) return;
-  const i = idxAt(L, t);
-  if (i !== P.idx) {
-    P.idx = i; P.endHandled = -1;
-    if (i >= 0) { setCur(i, true); applyRole(L.sents[i]); }
+  let s = L.sents[P.idx];
+  // resync when there is no current sentence or the user jumped elsewhere (native seek bar, etc.)
+  if (!s || ((t < s.s - 1.0 || t > s.e + 2.0) && Date.now() > (P.guard || 0))) {
+    const i = idxAt(L, t);
+    if (i !== P.idx) goIdx(L, i);
+    s = L.sents[P.idx];
+    if (!s) return;
   }
-  const s = L.sents[P.idx];
-  if (s && t >= s.e && P.endHandled !== P.idx) {
-    if (S.prefs.repeat) { P.yt.seekTo(Math.max(0, s.s - 0.15), true); return; }
-    P.endHandled = P.idx;
+  // end of the current sentence is checked BEFORE moving on, so back-to-back sentences
+  // (end time == next start time) still trigger repeat / shadowing pauses
+  if (t >= s.e - 0.05) {
+    if (S.prefs.repeat) { P.guard = Date.now() + 1200; P.yt.seekTo(Math.max(0, s.s - 0.1), true); return; }
+    const last = P.idx === L.sents.length - 1;
     if (S.prefs.shadow && !(ui.role && s.sp === ui.role)) {
       P.yt.pauseVideo();
       const ms = Math.max(1200, (s.e - s.s) * 1000 / S.prefs.rate * S.prefs.pause + 500);
       P.shadowUntil = Date.now() + ms; shadowUI(true, ms); setPlayBtn(true);
+      return;
     }
-    if (P.idx === L.sents.length - 1 && !S.prefs.shadow) { P.yt.pauseVideo(); stopEngine(); }
+    if (last) { P.yt.pauseVideo(); stopEngine(); return; }
+    goIdx(L, P.idx + 1);
   }
 }
+function goIdx(L, i) { P.idx = i; P.endHandled = -1; if (i >= 0 && L.sents[i]) { setCur(i, true); applyRole(L.sents[i]); } }
 function applyRole(s) { if (!P.yt) return; try { if (ui.role && s.sp === ui.role) P.yt.mute(); else P.yt.unMute(); } catch (e) {} }
 function setCur(i, scroll) {
   document.querySelectorAll(".sr.now").forEach(x => x.classList.remove("now"));
@@ -998,8 +1021,8 @@ function playFrom(i) {
   const L = curL(); const s = L.sents[Math.max(0, i)]; if (!s) return;
   stopEngine(); setCur(Math.max(0, i), true);
   whenReady(() => {
-    P.mode = "cont"; P.idx = -1; P.endHandled = -1;
-    P.yt.seekTo(Math.max(0, s.s - 0.15), true); P.yt.playVideo(); startTick();
+    P.mode = "cont"; P.idx = Math.max(0, i); P.endHandled = -1; P.guard = Date.now() + 1500; applyRole(s);
+    P.yt.seekTo(Math.max(0, s.s - 0.1), true); P.yt.playVideo(); startTick();
   });
 }
 function playRange(a, b) {
@@ -1115,7 +1138,11 @@ function addGo(preId) {
   const url = document.getElementById("aUrl").value; const vid = ytId(url);
   if (!vid) return err("유튜브 링크를 다시 확인해 주세요.");
   const rawText = document.getElementById("aTxt").value;
-  if (preId && S.lessons[preId] && (S.lessons[preId].rawText || "") === rawText) { closeSheet(); return; }
+  if (preId && S.lessons[preId] && (S.lessons[preId].rawText || "") === rawText) {
+    const X = S.lessons[preId];
+    if (S.prefs.key && X.sents && X.sents.length && X.nv !== 2) { X.enrichAt = 0; X.exprs = []; X.gloss = {}; X.enriched = false; X.status = "analyzing"; save("lessons"); closeSheet(); enqueue(X.id); rerender(); toast("해석과 문법 메모를 새 방식으로 다시 만들어요"); return; }
+    closeSheet(); return;
+  }
   const cues = parseTranscript(rawText);
   if (cues.length < 2) return err("시간 정보가 있는 자막을 찾지 못했어요. ‘0:01’ 같은 시간 표시가 함께 있어야 해요.");
   const sents = cuesToSentences(cues);
@@ -1295,7 +1322,7 @@ document.addEventListener("click", async e => {
       save("sentences"); a.style.color = S.sentences[sid] ? "var(--s3)" : "var(--muted)"; a.innerHTML = S.sentences[sid] ? I.starOn : I.star; break; }
     case "playSent": playSingle(+a.dataset.i); break;
     case "saveSent": { const i = +a.dataset.i, sid = sidOf(L, i), s = L.sents[i];
-      if (S.sentences[sid]) { tomb("sentences", sid); delete S.sentences[sid]; toast("저장을 해제했어요"); } else { S.sentences[sid] = { en: s.en, ko: s.ko, note: s.note, src: L.title, lid: L.id, at: s.s, t: Date.now() }; toast("문장을 저장했어요"); }
+      if (S.sentences[sid]) { tomb("sentences", sid); delete S.sentences[sid]; toast("저장을 해제했어요"); } else { S.sentences[sid] = { en: s.en, ko: s.ko, note: noteText(s), src: L.title, lid: L.id, at: s.s, t: Date.now() }; toast("문장을 저장했어요"); }
       save("sentences"); a.classList.toggle("on", !!S.sentences[sid]); a.innerHTML = S.sentences[sid] ? I.starOn : I.star; break; }
     case "editSent": editSheet(+a.dataset.i); break;
     case "tAdj": { const c = sheetCtx; c.d[a.dataset.w] = Math.max(0, Math.round((c.d[a.dataset.w] + +a.dataset.v) * 10) / 10); document.getElementById("tv-" + a.dataset.w).textContent = c.d[a.dataset.w].toFixed(1) + "s"; break; }
