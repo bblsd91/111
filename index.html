@@ -312,7 +312,7 @@ const DICT_SRC = "a=(관사) 하나의, 어떤\naboard=(부) 탑승하여, (조�
 <script>
 (() => {
 "use strict";
-const APP_VER = "v12-04.12";
+const APP_VER = "v12-04.13";
 const I = {
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
@@ -629,6 +629,12 @@ function probeVideo(vid) {
 const PERR = { 2: "영상 주소가 올바르지 않아요.", 5: "이 브라우저에서 재생할 수 없는 영상이에요.", 100: "영상을 찾을 수 없어요. 삭제되었거나 비공개일 수 있어요.", 101: "영상 주인이 다른 사이트에서 재생하는 걸 막아 두었어요.", 150: "영상 주인이 다른 사이트에서 재생하는 걸 막아 두었어요.", 153: "유튜브가 재생을 막았어요. 휴대폰에 저장한 파일 대신 웹 주소(GitHub 등)로 열어 주세요." };
 
 /* ---------- transcript parsing (manual paste) ---------- */
+// 한/영이 섞인 자막(예: 영어 문장 뒤에 한글 번역이 붙은 자막)에서 한글을 빼고 영어만 남겨요.
+const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/;
+function englishOnly(t) {
+  if (!HANGUL.test(t)) return t;
+  return t.split(/\s+/).filter(w => w && !HANGUL.test(w) && /[A-Za-z0-9]/.test(w)).join(" ");
+}
 function parseTranscript(txt) {
   txt = String(txt || "").replace(/\r/g, "").replace(/^﻿/, "");
   const cues = [];
@@ -665,7 +671,11 @@ function parseTranscript(txt) {
   if (cur && cur.text) cues.push(cur);
   cues.forEach((c, i) => { c.e = i + 1 < cues.length ? cues[i + 1].s : c.s + Math.max(2, c.text.split(/\s+/).length * 0.35); });
   return clean(cues);
-  function clean(a) { return a.map(c => ({ ...c, text: c.text.replace(/\[(?:music|applause|laughter|음악|박수)\]/gi, "").replace(/^>>\s*/, "").trim() })).filter(c => c.text && c.e > c.s - 0.01); }
+  function clean(a) {
+    const mixed = a.some(c => HANGUL.test(c.text) && /[A-Za-z]{2}/.test(c.text));
+    const r = a.map(c => ({ ...c, text: (mixed ? englishOnly(c.text) : c.text).replace(/\[(?:music|applause|laughter|음악|박수)\]/gi, "").replace(/^>>\s*/, "").trim() })).filter(c => c.text && c.e > c.s - 0.01);
+    r.mixed = mixed; return r;
+  }
 }
 function cuesToSentences(cues) {
   const W = [];
@@ -1203,7 +1213,7 @@ function addGo(preId) {
   const err = m => { document.getElementById("aErr").textContent = m; };
   const url = document.getElementById("aUrl").value; const vid = ytId(url);
   if (!vid) return err("유튜브 링크를 다시 확인해 주세요.");
-  const rawText = document.getElementById("aTxt").value;
+  let rawText = document.getElementById("aTxt").value;
   if (preId && S.lessons[preId] && (S.lessons[preId].rawText || "") === rawText) {
     const X = S.lessons[preId];
     if (S.prefs.key && X.sents && X.sents.length && X.nv !== 2) { X.enrichAt = 0; X.exprs = []; X.gloss = {}; X.enriched = false; X.status = "analyzing"; save("lessons"); closeSheet(); enqueue(X.id); rerender(); toast("해석과 문법 메모를 새 방식으로 다시 만들어요"); return; }
@@ -1211,6 +1221,8 @@ function addGo(preId) {
   }
   const cues = parseTranscript(rawText);
   if (cues.length < 2) return err("시간 정보가 있는 자막을 찾지 못했어요. ‘0:01’ 같은 시간 표시가 함께 있어야 해요.");
+  // 한/영 섞인 자막이면 영어만 남긴 자막을 원본으로 저장해요 (‘자막 수정’에도 영어만 보여요)
+  if (cues.mixed) rawText = cues.map(c => fmt(c.s) + "\n" + c.text).join("\n");
   const sents = cuesToSentences(cues);
   const id = preId || uid();
   const L = Object.assign(S.lessons[id] || { id, vid, title: "YouTube 영상", created: Date.now() }, { source: "paste", rawText, needPunct: !sents.punct, words: sents.punct ? null : sents.words, sents: sents.map(s => ({ ...s, ko: "", note: "" })), spk: { S1: { name: "Speaker 1", g: "u" } }, transcribed: true, enrichAt: 0, exprs: [], gloss: {}, enriched: false, status: S.prefs.key ? "analyzing" : "ready", error: "", step: "", pct: 66 });
@@ -1218,6 +1230,7 @@ function addGo(preId) {
   if (!L.dur) probeVideo(vid).then(info => { if (info.dur) L.dur = info.dur; if (info.title && L.title === "YouTube 영상") L.title = info.title; save("lessons"); if (route.view === "home") rerender(); });
   if (location.hash !== "#/v/" + id) location.hash = "#/v/" + id; else rerender();
   if (S.prefs.key) enqueue(id);
+  if (cues.mixed) toast("한글 자막은 빼고 영어 자막만 저장했어요");
 }
 function settingsSheet() {
   const p = S.prefs, ms = p.models || [];
